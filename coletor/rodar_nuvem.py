@@ -15,6 +15,7 @@ import coletor_financeiro  # noqa: E402
 import coletor_gestao  # noqa: E402
 import comissao_ops  # noqa: E402
 import conferencia  # noqa: E402
+import relatorio_vendas  # noqa: E402
 
 INTERVALO_CONVENIOS = 55 * 60
 
@@ -77,6 +78,21 @@ def main(saida):
     convenios(saida, guarda, cred_evo)
     financeiro(saida, guarda, cred_evo)
     gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo)
+    relatorio(saida, guarda, cred_evo, dp)
+
+
+def relatorio(saida, guarda, cred_evo, dp):
+    """Relatório de vendas (relvendas.json → relvendas.enc, senha do DP/gestor). Erro aqui nunca derruba as TVs."""
+    if not dp:
+        return
+    try:
+        get = lambda caminho: coletor_core.http_json(cred_evo['baseUrl'] + caminho, cred_evo['headers'])
+        r = relatorio_vendas.montar(get, guarda, dp.get('historicoVendas') or [], dp.get('atualizadoEm'))
+        with open(os.path.join(saida, 'relvendas.json'), 'w', encoding='utf-8') as f:
+            json.dump(r, f, ensure_ascii=False)
+        print('relatório de vendas ok —', len(r['vendas']), 'vendas,', r['faltam'], 'ainda sem detalhe do EVO', flush=True)
+    except Exception as e:
+        print('ERRO no relatório de vendas:', type(e).__name__, str(e)[:200], flush=True)
 
 
 def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None):
