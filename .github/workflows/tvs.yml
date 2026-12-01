@@ -103,6 +103,10 @@ jobs:
           if [ -n "$CHAVE_GESTAO" ] && [ -f /tmp/ufit/saida/gestao.json ]; then
             node ferramentas/cripto.js cifrar CHAVE_GESTAO /tmp/ufit/saida/gestao.json public/gestao.enc
           fi
+          # Painel do Gestor (gestor.html): os mesmos dados da gestão, mas com senha própria (a mesma do DP)
+          if [ -n "$CHAVE_DP" ] && [ -f /tmp/ufit/saida/gestao.json ]; then
+            node ferramentas/cripto.js cifrar CHAVE_DP /tmp/ufit/saida/gestao.json public/gestor.enc
+          fi
           # "Minha comissão" no Balcão: um arquivo por consultor, cada um fechado com a chave da senha dele
           if [ -d /tmp/ufit/saida/ops ]; then
             for j in /tmp/ufit/saida/ops/*.json; do
