@@ -73,6 +73,35 @@ a{color:var(--amarelo)}
 .lb s{display:block;height:100%;background:linear-gradient(90deg,#b8860b,var(--amarelo));border-radius:5px}.lb.azul s{background:var(--azul)}
 .lb b{text-align:right;font-variant-numeric:tabular-nums}.lb em{font-style:normal;text-align:right;color:var(--texto3);font-size:13px}
 details.c summary{font-weight:600}
+/* aba Relatório: painéis no estilo da TV Black (escuro, borda com brilho leve, rótulos em caixa-alta mono) */
+.rel{--mono:Consolas,'JetBrains Mono','Courier New',monospace;--ouro:#EEAE0E;--ciano:#4cc9f0}
+.rel .pn{position:relative;background:linear-gradient(180deg,#17160f 0%,#121210 100%);border:1px solid #3a3420;border-radius:16px;padding:18px 22px;margin-bottom:14px;box-shadow:0 0 0 1px #00000040,0 0 24px -12px #eeae0e40 inset}
+.rel .rot{font:600 12px var(--mono);letter-spacing:2.2px;text-transform:uppercase;color:var(--ouro);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rel .rot i{width:7px;height:7px;border-radius:50%;background:var(--ouro);box-shadow:0 0 8px var(--ouro)}
+.rel .rot i.verde{background:#3ddc84;box-shadow:0 0 8px #3ddc84}.rel .rot i.vermelho{background:#ff6b6b;box-shadow:0 0 8px #ff6b6b}
+.rel .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}@media(max-width:900px){.rel .hero{grid-template-columns:1fr}}
+.rel .big{font-size:68px;font-weight:800;line-height:1;color:#fff;letter-spacing:-1px}.rel .big span{font-size:22px;font-weight:600;color:var(--texto3);margin-left:10px;letter-spacing:0}
+.rel .sub2{font:13.5px var(--mono);color:var(--texto3);margin-top:8px}.rel .sub2 b{color:var(--texto);font-weight:700}
+.rel .split{border-left:1px solid #3a3420;padding-left:28px}
+.rel .fv{display:flex;justify-content:space-between;gap:16px}.rel .fv b{display:block;font-size:40px;font-weight:800;color:var(--ouro);line-height:1.05}
+.rel .fv .vipc{text-align:right}.rel .fv .vipc b{color:var(--ciano)}.rel .fv small{font:12px var(--mono);color:var(--texto3);letter-spacing:1px}
+.rel .trilho{height:8px;border-radius:5px;background:var(--ciano);margin-top:12px;overflow:hidden}.rel .trilho s{display:block;height:100%;background:var(--ouro)}
+.rel .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:900px){.rel .tres{grid-template-columns:1fr}}
+.rel .tres .pn{margin-bottom:14px}.rel .pn.verde{border-color:#2c5a3c;box-shadow:0 0 24px -12px #3ddc8450 inset}.rel .pn.vermelho{border-color:#5a2c2c;box-shadow:0 0 24px -12px #ff6b6b50 inset}
+.rel .nome{font-size:30px;font-weight:800;color:#fff;line-height:1.15}
+.rel .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px}
+.rel .chip{display:grid;grid-template-columns:24px 1fr auto 52px;gap:10px;align-items:center;background:#1c1b17;border:1px solid #2f2c22;border-radius:9px;padding:8px 12px;font-size:15px}
+.rel .chip .pos{font:12px var(--mono);color:var(--texto3);text-align:right}.rel .chip .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel .chip b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}.rel .chip em{font:normal 12px var(--mono);color:var(--texto3);text-align:right}
+.rel .chip.top{border-color:#7a5f12;background:#221d10}.rel .chip.top .pos{color:var(--ouro)}
+.rel .chip.baixo{border-color:#4a2626}.rel .chip.baixo .pos{color:#ff6b6b}
+.rel .planos{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px}
+.rel .plano{display:grid;grid-template-columns:1fr auto 56px;gap:10px;align-items:baseline;background:#1c1b17;border:1px solid #3a3420;border-left:3px solid var(--ouro);border-radius:9px;padding:10px 14px}
+.rel .plano.vip{border-color:#1f3a45;border-left-color:var(--ciano)}.rel .plano span{font-weight:700;font-size:15.5px}
+.rel .plano b{font-size:24px;color:#fff;font-variant-numeric:tabular-nums}.rel .plano em{font:normal 12.5px var(--mono);color:var(--texto3);text-align:right}
+.rel .rodape{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#141310;border:1px solid #2f2c22;border-radius:12px;padding:11px 16px;margin-bottom:14px;font-size:15px;color:var(--texto2)}
+.rel .rodape b{color:#fff}.rel .pill{background:var(--ouro);color:#111;font:700 11px var(--mono);letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:5px}.rel .sep{color:var(--texto3)}
+.rel details summary{list-style:none;cursor:pointer}.rel details summary .rot{margin:0}
 </style>
 </head>
 <body>
@@ -273,29 +302,38 @@ function relatorio() {
   var uni = agrupar(l, 'unidade'), cat = agrupar(l, function (v) { return categoria(v.plano); });
   var forma = agrupar(l, 'forma'), vend = agrupar(l, 'operador');
   var vip = l.filter(function (v) { return categoria(v.plano).indexOf('VIP') > 0; }).length, fit = n - vip;
-  var menos = uni[uni.length - 1];
-  function card(cls, rot, grande, det) { return '<div class="dest ' + cls + '"><small>' + rot + '</small><b>' + grande + '</b><p>' + det + '</p></div>'; }
-  var h = '<div class="destaques">' +
-    card('', 'Vendas · ' + esc(textoPeriodo()), int(n), brl(tot)) +
-    card('verde', 'Unidade que mais vendeu', esc(uni[0].nome), uni[0].qtd + ' vendas · ' + pct(uni[0].qtd, n)) +
-    card('vermelho', 'Unidade que menos vendeu', esc(menos.nome), menos.qtd + ' vendas · ' + pct(menos.qtd, n)) +
-    card('', 'Plano mais vendido', esc(cat[0].nome), cat[0].qtd + ' vendas · ' + pct(cat[0].qtd, n)) +
-    card('azul', 'FIT × VIP', pct(fit, n) + ' <span>×</span> ' + pct(vip, n), fit + ' FIT · ' + vip + ' VIP') +
-    card('', 'Pagamento mais usado', esc(forma[0].nome), pct(forma[0].qtd, n) + ' das vendas') +
-    card('verde', 'Vendedor destaque', esc(vend[0].nome), vend[0].qtd + ' vendas · ' + brl(vend[0].valor)) +
-    '</div>';
-  function barras(g, cls) {
-    var topo = g[0].qtd;
-    return g.map(function (x) {
-      return '<div class="lb ' + (cls || '') + '"><span>' + esc(x.nome) + '</span><i><s style="width:' + Math.max(3, 100 * x.qtd / topo) + '%"></s></i><b>' + x.qtd + '</b><em>' + pct(x.qtd, n) + '</em></div>';
-    }).join('');
-  }
+  var menos = uni[uni.length - 1], per = textoPeriodo();
+  function rot(t, cor) { return '<div class="rot"><i class="' + (cor || '') + '"></i>' + t + '</div>'; }
+  var h = '<div class="rel">';
+  // topo: total + FIT × VIP
+  h += '<div class="pn hero"><div>' + rot('Vendas · ' + esc(per)) +
+    '<div class="big">' + int(n) + '<span>vendas</span></div><div class="sub2">' + brl(tot) + ' · ticket médio ' + brl(tot / n) + '</div></div>' +
+    '<div class="split">' + rot('FIT × VIP') +
+    '<div class="fv"><div><b>' + pct(fit, n) + '</b><small>FIT · ' + fit + '</small></div><div class="vipc"><b>' + pct(vip, n) + '</b><small>VIP · ' + vip + '</small></div></div>' +
+    '<div class="trilho"><s style="width:' + (100 * fit / n) + '%"></s></div></div></div>';
+  // três destaques
+  h += '<div class="tres">' +
+    '<div class="pn verde">' + rot('Mais vendeu', 'verde') + '<div class="nome">' + esc(uni[0].nome) + '</div><div class="sub2"><b>' + uni[0].qtd + '</b> vendas · ' + pct(uni[0].qtd, n) + '</div></div>' +
+    '<div class="pn vermelho">' + rot('Menos vendeu', 'vermelho') + '<div class="nome">' + esc(menos.nome) + '</div><div class="sub2"><b>' + menos.qtd + '</b> vendas · ' + pct(menos.qtd, n) + '</div></div>' +
+    '<div class="pn">' + rot('Plano mais vendido') + '<div class="nome">' + esc(cat[0].nome) + '</div><div class="sub2"><b>' + cat[0].qtd + '</b> vendas · ' + pct(cat[0].qtd, n) + '</div></div></div>';
+  // unidades em chips, da que mais vendeu para a que menos vendeu
+  h += '<div class="pn">' + rot('Unidades · ' + uni.length + ' com venda') + '<div class="chips">' +
+    uni.map(function (x, i) {
+      var c = i < 3 ? 'top' : i >= uni.length - 3 && uni.length > 6 ? 'baixo' : '';
+      return '<div class="chip ' + c + '"><span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + pct(x.qtd, n) + '</em></div>';
+    }).join('') + '</div></div>';
+  // planos
   cat.sort(function (a, b) { return b.qtd - a.qtd; });
-  h += '<div class="grade"><div class="c"><h2>Unidades · da que mais vendeu para a que menos vendeu</h2>' + barras(uni) + '</div>' +
-    '<div class="c"><h2>Planos</h2>' + barras(cat, 'azul') + '</div></div>';
-  h += '<details class="c"><summary>Resumo em texto para copiar (Teams/WhatsApp)</summary><div class="acoes" style="margin-top:8px"><button id="copiarResumo">Copiar</button></div>' +
+  h += '<div class="pn">' + rot('Planos') + '<div class="planos">' +
+    cat.map(function (x) {
+      return '<div class="plano ' + (x.nome.indexOf('VIP') > 0 ? 'vip' : '') + '"><span>' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + pct(x.qtd, n) + '</em></div>';
+    }).join('') + '</div></div>';
+  // rodapé
+  h += '<div class="rodape"><span class="pill">Destaques</span>Pagamento mais usado: <b>' + esc(forma[0].nome) + '</b> (' + pct(forma[0].qtd, n) + ')' +
+    '<span class="sep">·</span>Vendedor destaque: <b>' + esc(vend[0].nome) + '</b> (' + vend[0].qtd + ' vendas)</div>';
+  h += '<details class="pn"><summary>' + rot('Resumo em texto para copiar') + '</summary><div class="acoes" style="margin-top:8px"><button id="copiarResumo">Copiar</button></div>' +
     '<pre id="resumoTxt" style="white-space:pre-wrap;font:14px/1.5 \'Segoe UI\',Arial,sans-serif;color:var(--texto2)">' + esc(textoResumo(l)) + '</pre></details>';
-  return h;
+  return h + '</div>';
 }
 
 // ------------------------------------------------------------ geral
