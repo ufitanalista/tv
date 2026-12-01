@@ -116,6 +116,7 @@ details.c summary{font-weight:600}
 .rel .vd-mix{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px;font:12.5px var(--mono);color:var(--texto3)}
 .rel .vd-mix .trilho{margin:0;height:7px}.rel .vd-mix .f b{color:var(--ouro)}.rel .vd-mix .v b{color:var(--ciano)}
 .rel .vd-unis{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.rel .vd-unis span{background:#141310;border:1px solid #2f2c22;border-radius:6px;padding:3px 8px;font-size:12.5px;color:var(--texto2)}.rel .vd-unis b{color:#fff;margin-left:3px}
+.rel .vd-det{margin-top:10px}.rel .vd-det summary{cursor:pointer;font:12px var(--mono);color:var(--texto3);letter-spacing:1px;text-transform:uppercase}.rel .vd-det summary:hover{color:var(--ouro)}
 </style>
 </head>
 <body>
@@ -128,6 +129,7 @@ details.c summary{font-weight:600}
   <div class="abas" role="tablist">
     <button role="tab" data-aba="lista">Lista de vendas</button>
     <button role="tab" data-aba="relatorio">Relatório</button>
+    <button role="tab" data-aba="vendedores">Vendedores</button>
     <a href="./#menu">menu</a>
   </div>
   <div class="rapido" id="rapido"></div>
@@ -149,7 +151,7 @@ function limpar(r) {
 var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 var est = { aba: 'lista', base: 'pago', mes: '', de: '', ate: '', unidade: '', vendedor: '', forma: '', plano: '', busca: '', ord: 'data', desc: true, rapido: 'tudo' };
-(function () { var a = (location.hash.match(/aba=(\w+)/) || [])[1]; if (a === 'relatorio') est.aba = a; })();
+(function () { var a = (location.hash.match(/aba=(\w+)/) || [])[1]; if (a === 'relatorio' || a === 'vendedores') est.aba = a; })();
 
 function esc(t) { return String(t == null ? '—' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function brl(v) { return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
@@ -338,7 +340,7 @@ function diasDele(nome) {
 function vendedoresSec(l) {
   var vend = agrupar(l, 'operador');
   if (!vend.length) return '';
-  var h = '<div class="pn">' + rot('Vendedores · meta pelos dias trabalhados de cada um · mix FIT × VIP · unidades') + '<div class="vends">';
+  var h = '<div class="pn">' + rot('Vendedores · meta pelos dias trabalhados de cada um · mix FIT × VIP') + '<div class="vends">';
   vend.forEach(function (x) {
     var du = diasDele(x.nome), topo = FAIXAS_META[3][1] * du || 1;
     var lv = l.filter(function (v) { return v.operador === x.nome; });
@@ -357,10 +359,15 @@ function vendedoresSec(l) {
       // FIT × VIP
       '<div class="vd-mix"><span class="f">FIT <b>' + fit + '</b> · ' + pct(fit, x.qtd) + '</span><div class="trilho"><s style="width:' + (x.qtd ? 100 * fit / x.qtd : 0) + '%"></s></div><span class="v">VIP <b>' + vip + '</b> · ' + pct(vip, x.qtd) + '</span></div>' +
       // unidades
-      '<div class="vd-unis">' + unis.map(function (u) { return '<span>' + esc(u.nome) + ' <b>' + u.qtd + '</b></span>'; }).join('') + '</div>' +
+      '<details class="vd-det"><summary>Ver unidades (' + unis.length + ')</summary><div class="vd-unis">' + unis.map(function (u) { return '<span>' + esc(u.nome) + ' <b>' + u.qtd + '</b></span>'; }).join('') + '</div></details>' +
       '</div>';
   });
   return h + '</div></div>';
+}
+function vendedores() {
+  var l = filtrar();
+  if (!l.length) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
+  return '<div class="rel">' + vendedoresSec(l) + '</div>';
 }
 function relatorio() {
   var l = filtrar(), n = l.length, tot = soma(l);
@@ -397,7 +404,6 @@ function relatorio() {
   // rodapé
   h += '<div class="rodape"><span class="pill">Destaques</span>Pagamento mais usado: <b>' + esc(forma[0].nome) + '</b> (' + pct(forma[0].qtd, n) + ')' +
     '<span class="sep">·</span>Vendedor destaque: <b>' + esc(vend[0].nome) + '</b> (' + vend[0].qtd + ' vendas)</div>';
-  h += vendedoresSec(l);
   // aspectos principais (por último)
   var p = periodo(), dur = Math.round((new Date(p[1] + 'T12:00:00Z') - new Date(p[0] + 'T12:00:00Z')) / 864e5) + 1;
   var pa = [somaDias(p[0], -dur), somaDias(p[0], -1)], temAnt = pa[1] >= R.desde, la = temAnt ? filtrar(false, pa) : [];
@@ -463,7 +469,7 @@ function desenhar() {
   var falta = R.faltam ? ' · buscando detalhes de ' + R.faltam + ' venda(s) no EVO' : '';
   document.getElementById('info').innerHTML = 'Atualizado ' + dataBR(R.atualizadoEm) + ' ' + hora(R.atualizadoEm) + falta +
     '<br><span class="sub">vendas pagas do call center desde ' + dataBR(R.desde) + ' · mesma base da comissão do DP</span>';
-  document.getElementById('conteudo').innerHTML = est.aba === 'relatorio' ? relatorio() : lista();
+  document.getElementById('conteudo').innerHTML = est.aba === 'relatorio' ? relatorio() : est.aba === 'vendedores' ? vendedores() : lista();
   history.replaceState(null, '', '#aba=' + est.aba);
 }
 document.querySelector('.abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-aba]'); if (b) { est.aba = b.dataset.aba; desenhar(); } });
