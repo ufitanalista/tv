@@ -350,7 +350,7 @@ def reconferir(get, vendas, ids, desde=''):
 # Histórico para o filtro de período da TV 2 (DP calcula a comissão): vendas dos meses anteriores,
 # desde HISTORICO_DESDE. Dia fechado é buscado uma vez; na 1ª carga vai aos poucos (DIAS_POR_CICLO por coleta).
 HISTORICO_DESDE = '2026-09-01'
-LINKS_DIAS = 7  # links sem pagamento mostrados: lançados nos últimos 7 dias + hoje (pedido de 01/12/2026)
+LINKS_DIAS = 4  # links sem pagamento mostrados: lançados nos últimos 4 dias + hoje (pedido de 01/12/2026)
 DIAS_POR_CICLO = 15
 
 
