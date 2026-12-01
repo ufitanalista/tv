@@ -14,6 +14,7 @@ import coletor_convenios  # noqa: E402
 import coletor_financeiro  # noqa: E402
 import coletor_gestao  # noqa: E402
 import comissao_ops  # noqa: E402
+import conferencia  # noqa: E402
 
 INTERVALO_CONVENIOS = 55 * 60
 
@@ -75,10 +76,10 @@ def main(saida):
     print('TVs ok —', coletor_core.resumo(dados), flush=True)
     convenios(saida, guarda, cred_evo)
     financeiro(saida, guarda, cred_evo)
-    gestao_e_comissao(saida, guarda, cred_gv, dados, dp)
+    gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo)
 
 
-def gestao_e_comissao(saida, guarda, cred_gv, dados, dp):
+def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None):
     """Painel da Gestão (gestao.json → gestao.enc, senha da gestão) e "Minha comissão" de cada consultor
     (ops/op-xxxx.json → .enc, cada um com a senha do consultor). Erro aqui nunca derruba as TVs."""
     hoje = datetime.now(coletor_core.BRT).date()
@@ -92,6 +93,20 @@ def gestao_e_comissao(saida, guarda, cred_gv, dados, dp):
                 c = comissao_ops.minha_comissao(dp, nome, hoje, dados['atualizadoEm'])
                 mes = c['periodos'][0]
                 g['vendas'][nome] = {'hoje': c['hoje'], 'mes': {k: mes.get(k) for k in ('vendas', 'comissao', 'diasTrabalhados', 'diasNaFaixa', 'projecao')}}
+        # Painel do Gestor: vendas pagas do mês conferidas de novo no EVO (só aponta; não tira do ranking)
+        if dp and cred_evo:
+            try:
+                mes = hoje.strftime('%Y-%m')
+                gn = coletor_core.ganhas()  # dadas como pagas à mão (vendas_ganhas.csv): não são divergência
+                pagas = [v for v in dp.get('historicoVendas') or []
+                         if (v.get('quando') or '')[:7] == mes and v['id'] not in gn]
+                get = lambda caminho: coletor_core.http_json(cred_evo['baseUrl'] + caminho, cred_evo['headers'])
+                g['conferencia'] = conferencia.conferir(get, guarda, pagas)
+                print('conferência ok —', g['conferencia']['conferidas'], 'de', g['conferencia']['total'], 'conferidas,',
+                      len(g['conferencia']['itens']), 'apontadas', flush=True)
+            except Exception as e:
+                g['erros'].append('Conferência com o EVO falhou: ' + type(e).__name__)
+                print('ERRO na conferência:', type(e).__name__, str(e)[:200], flush=True)
         with open(os.path.join(saida, 'gestao.json'), 'w', encoding='utf-8') as f:
             json.dump(g, f, ensure_ascii=False)
         atendimento = coletor_gestao.para_consultor(g)
