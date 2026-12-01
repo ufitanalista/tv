@@ -107,6 +107,10 @@ jobs:
           if [ -n "$CHAVE_DP" ] && [ -f /tmp/ufit/saida/gestao.json ]; then
             node ferramentas/cripto.js cifrar CHAVE_DP /tmp/ufit/saida/gestao.json public/gestor.enc
           fi
+          # Relatório de vendas (relatorio-vendas.html): senha do DP/gestor
+          if [ -n "$CHAVE_DP" ] && [ -f /tmp/ufit/saida/relvendas.json ]; then
+            node ferramentas/cripto.js cifrar CHAVE_DP /tmp/ufit/saida/relvendas.json public/relvendas.enc
+          fi
           # "Minha comissão" no Balcão: um arquivo por consultor, cada um fechado com a chave da senha dele
           if [ -d /tmp/ufit/saida/ops ]; then
             for j in /tmp/ufit/saida/ops/*.json; do
