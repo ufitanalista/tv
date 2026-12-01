@@ -12,9 +12,12 @@
   // data-sal="…": a página tem senha própria (Convênios). Pede a senha aqui mesmo e guarda a chave separada da das TVs.
   var SAL = eu.getAttribute('data-sal'), GUARDA = SAL ? 'ufit-chave-' + SAL : 'ufit-chave';
 
+  // data-pedir-sempre: a senha não fica guardada no navegador; pede toda vez que a página abre (Painel do Gestor).
+  var SEMPRE = eu.hasAttribute('data-pedir-sempre');
   var m = SAL ? null : location.hash.match(/k=([A-Za-z0-9_-]{43})/), k = m && m[1];
   try {
-    if (k) localStorage.setItem(GUARDA, k);
+    if (SEMPRE) k = null;  // não lê a senha guardada (a da página Gestão continua lá, para ela)
+    else if (k) localStorage.setItem(GUARDA, k);
     else k = localStorage.getItem(GUARDA);
   } catch (e) {}
 
@@ -87,10 +90,10 @@
   }
   function botaoEsquecer() {
     var b = document.createElement('button');
-    b.type = 'button'; b.textContent = 'Esquecer a senha';
+    b.type = 'button'; b.textContent = SEMPRE ? 'Sair' : 'Esquecer a senha';
     b.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:50;padding:6px 10px;border:1px solid #555;border-radius:6px;' +
       'background:#1b1917;color:#c9c6c0;font:500 12px Segoe UI,Arial,sans-serif;cursor:pointer';
-    b.addEventListener('click', function () { esquecer(); location.reload(); });
+    b.addEventListener('click', function () { if (!SEMPRE) esquecer(); location.reload(); });
     document.body.appendChild(b);
   }
   function pedirSenha(msg) {
@@ -117,7 +120,7 @@
       }).then(function (dados) {
         k = btoa(String.fromCharCode.apply(null, new Uint8Array(bits))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
         chave = null;
-        try { localStorage.setItem(GUARDA, k); } catch (e) {}
+        if (!SEMPRE) try { localStorage.setItem(GUARDA, k); } catch (e) {}
         window[VAR] = dados;
         d.remove(); rodarApp(); botaoEsquecer();
       }).catch(function (e) {
