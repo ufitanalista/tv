@@ -350,6 +350,7 @@ def reconferir(get, vendas, ids, desde=''):
 # Histórico para o filtro de período da TV 2 (DP calcula a comissão): vendas dos meses anteriores,
 # desde HISTORICO_DESDE. Dia fechado é buscado uma vez; na 1ª carga vai aos poucos (DIAS_POR_CICLO por coleta).
 HISTORICO_DESDE = '2026-09-01'
+LINKS_DIAS = 3  # links sem pagamento mostrados: lançados nos últimos 3 dias + hoje
 DIAS_POR_CICLO = 15
 
 
@@ -542,12 +543,17 @@ def coletar(cred_evo, cred_gv, guarda):
     # Antes só entravam as lançadas no mês, e a TV ficava diferente da comissão do DP.
     mes_atual = hoje.isoformat()[:7]
     pagas = [v for v in {v['id']: v for v in hist + mes + dia}.values() if v['pago'] and v['quando'][:7] == mes_atual]
+    # links de pagamento sem pagamento (aba "Vendas e pendentes" e Painel do Gestor): os lançados nos últimos
+    # LINKS_DIAS dias + hoje, atravessando a virada do mês (pedido de 01/12/2026: no dia 1º a lista ficava vazia)
+    desde_links = (hoje - timedelta(days=LINKS_DIAS)).isoformat()
+    sem_pagamento = [v for v in {v['id']: v for v in hist + mes + dia}.values()
+                     if not v['pago'] and (v.get('venda') or v['quando'])[:10] >= desde_links]
     nome_por_id = {}
     for o in g['operadores']:
         i = o.get('idEvo')
         vm = [v for v in pagas if v['idEmployee'] == i] if i else []
         vh = [v for v in vm if v['quando'][:10] == hoje.isoformat()]
-        o['aguardandoPagamento'] = sum(1 for v in dia + mes if not v['pago'] and v['idEmployee'] == i) if i else 0
+        o['aguardandoPagamento'] = sum(1 for v in sem_pagamento if v['idEmployee'] == i) if i else 0
         o['cadastradoNoEvo'] = i is not None
         o['vendasHoje'] = {'qtd': len(vh), 'valor': round(sum(v['valor'] for v in vh), 2)}
         o['vendasMes'] = {'qtd': len(vm), 'valor': round(sum(v['valor'] for v in vm), 2)}
@@ -562,7 +568,7 @@ def coletar(cred_evo, cred_gv, guarda):
                 'unidade': unidades.get(v['idBranch'], ''), 'valor': v['valor'], 'quando': v['quando'],
                 'venda': v.get('venda', v['quando']), 'vencida': v.get('vencida', False)}
     recentes = sorted(pagas, key=lambda v: v['quando'], reverse=True)
-    pendentes = sorted((v for v in {v['id']: v for v in mes + dia}.values() if not v['pago']), key=lambda v: v['quando'], reverse=True)
+    pendentes = sorted(sem_pagamento, key=lambda v: v['quando'], reverse=True)
     dados = dict(g)
     dados.update({
         'exemplo': False,

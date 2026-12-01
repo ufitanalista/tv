@@ -178,14 +178,18 @@ def ramal_de(ext):
     return (ext or '').split('@')[0]
 
 
-def coletar_ligacoes(gv, guarda, hoje):
-    perf = gv.get('/api/agents/performance', window='today')
-    pausas = gv.get('/api/agents/pauses', window='today')
+LIGACOES_DESDE = '2026-10-01'   # aba Ligações do Painel do Gestor: pesquisa por período desde esta data
+LIGACOES_DIAS_POR_CICLO = 6     # dias passados buscados no discador a cada coleta (até completar)
+
+
+def _ligacoes_do_periodo(gv, **janela):
+    perf = gv.get('/api/agents/performance', **janela)
+    pausas = gv.get('/api/agents/pauses', **janela)
     pausa_por = {ramal_de(p['extension']): p.get('byReason') or {} for p in pausas.get('byOperator', [])}
-    hoje_ops = {}
+    ops = {}
     for a in perf:
         r = ramal_de(a.get('extension'))
-        hoje_ops[r] = {
+        ops[r] = {
             'atendidas': a.get('attended') or 0, 'faladoSeg': round(a.get('talk_seconds') or 0),
             'tmaSeg': round(a.get('tma_seconds') or 0), 'logadoSeg': round(a.get('logged_seconds') or 0),
             'pausaSeg': round(a.get('pause_seconds') or 0), 'tabulandoSeg': round(a.get('qualifying_seconds') or 0),
@@ -194,11 +198,32 @@ def coletar_ligacoes(gv, guarda, hoje):
             'manuais': a.get('manual_calls') or 0, 'primeiroLogin': a.get('first_login_at'), 'ultimoLogout': a.get('last_logout_at'),
             'pausas': {k: round(v) for k, v in pausa_por.get(r, {}).items()},
         }
+    return ops
+
+
+def coletar_ligacoes(gv, guarda, hoje):
+    """Hoje (a cada coleta) + cada dia fechado desde LIGACOES_DESDE (buscado uma vez, janela do dia inteiro).
+    Guarda tudo: a aba Ligações do Painel do Gestor pesquisa qualquer período (pedido de 01/12/2026)."""
+    hoje_ops = _ligacoes_do_periodo(gv, window='today')
     h = guarda.ler('gestao_ligacoes') or {}
+    fechados = set((guarda.ler('gestao_ligacoes_fechados') or {}).get('dias', []))
+    dia, feitos = datetime.strptime(LIGACOES_DESDE, '%Y-%m-%d').date(), 0
+    while dia < hoje and feitos < LIGACOES_DIAS_POR_CICLO:
+        d = dia.isoformat()
+        if d not in fechados:
+            try:
+                h[d] = _ligacoes_do_periodo(gv, window='custom', **{'from': d + 'T00:00:00-03:00', 'to': d + 'T23:59:59-03:00'})
+                fechados.add(d)
+                feitos += 1
+            except Exception as e:  # tenta de novo na próxima coleta
+                print('ligações de', d, 'indisponíveis:', type(e).__name__, str(e)[:120], flush=True)
+                break
+        dia += timedelta(days=1)
     h[hoje.isoformat()] = hoje_ops
-    for d in sorted(h)[:-21]:   # guarda 3 semanas
+    for d in [d for d in h if d < LIGACOES_DESDE]:
         del h[d]
     guarda.gravar('gestao_ligacoes', h)
+    guarda.gravar('gestao_ligacoes_fechados', {'dias': sorted(fechados)})
     return hoje_ops, h
 
 
@@ -360,9 +385,13 @@ def coletar(gv, guarda, discador=None):
             'hoje': {nomes_ramal[r]: dict(o, ramal=r) for r, o in hoje_ops.items() if r in nomes_ramal},
             'historico': {d: {nomes_ramal[r]: {k: o[k] for k in ('atendidas', 'faladoSeg', 'logadoSeg', 'pausaImprodutivaSeg', 'tabulandoSeg')}
                               for r, o in hist[d].items() if r in nomes_ramal} for d in dias},
+            # todos os dias desde LIGACOES_DESDE, para a pesquisa por período (soma; TMA e ocupação são calculados na página)
+            'dias': {d: {nomes_ramal[r]: {k: o.get(k) or 0 for k in ('atendidas', 'faladoSeg', 'logadoSeg', 'pausaSeg', 'tabulandoSeg', 'ociosoSeg', 'manuais')}
+                         for r, o in hist[d].items() if r in nomes_ramal} for d in sorted(hist)},
         }
         if discador:  # ligações no discador por dia (todas as tentativas), do mesmo cache da comissão
             out['ligacoes']['discador'] = {d: {nomes_ramal.get(r, r): n for r, n in v.items()} for d, v in sorted(discador.items())[-14:]}
+            out['ligacoes']['discadorDias'] = {d: {nomes_ramal.get(r, r): n for r, n in v.items()} for d, v in sorted(discador.items())}
         avisos += avisos_ligacoes(hoje_ops, nomes_ramal, hist, hoje)
     except Exception as e:
         out['erros'].append('GoVoice indisponível: ' + type(e).__name__ + ' ' + str(e)[:150])

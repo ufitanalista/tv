@@ -93,6 +93,17 @@ def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None):
                 c = comissao_ops.minha_comissao(dp, nome, hoje, dados['atualizadoEm'])
                 mes = c['periodos'][0]
                 g['vendas'][nome] = {'hoje': c['hoje'], 'mes': {k: mes.get(k) for k in ('vendas', 'comissao', 'diasTrabalhados', 'diasNaFaixa', 'projecao')}}
+        # Painel do Gestor: vendas pagas por dia e vendedor (pela data do pagamento), para a pesquisa por período
+        # da aba Ligações (conversão) e o Resumo. {dia: {vendedor: [qtd, valor]}}
+        if dp:
+            vd = {}
+            for v in dp.get('historicoVendas') or []:
+                d = (v.get('quando') or '')[:10]
+                if d >= coletor_gestao.LIGACOES_DESDE:
+                    x = vd.setdefault(d, {}).setdefault(v.get('operador') or '?', [0, 0.0])
+                    x[0] += 1
+                    x[1] = round(x[1] + (v.get('valor') or 0), 2)
+            g['vendasDias'] = vd
         # Painel do Gestor: vendas pagas dos últimos 7 dias conferidas de novo no EVO (só aponta; não tira do ranking)
         if dp and cred_evo:
             try:

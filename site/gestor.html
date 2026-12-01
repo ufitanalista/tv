@@ -50,6 +50,41 @@ body.r .abas{margin:0;padding:8px 14px;border-bottom:1px solid var(--linha);alig
 body.r .abas button{padding:5px 13px;font-size:14px}
 body.r #tv{display:block}
 .abas .menu{margin-left:auto;font-size:13px;display:none}body.r .abas .menu{display:inline}
+/* Resumo vivo */
+.herois{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.heroi{border-radius:14px;padding:16px 18px;background:var(--cartao);border:1px solid var(--linha);border-top:4px solid var(--linha);position:relative;overflow:hidden}
+.heroi small{color:var(--texto2);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.5px}
+.heroi b{display:block;font-size:40px;line-height:1.1;margin:4px 0;font-variant-numeric:tabular-nums}
+.heroi p{color:var(--texto2);font-size:13.5px}.heroi p b{display:inline;font-size:inherit;margin:0}.heroi p b.at{color:#ffd27a}.heroi p b.no{color:#f19999}
+.heroi.amarelo{border-top-color:var(--amarelo)}.heroi.amarelo>b{color:var(--amarelo)}.heroi.azul{border-top-color:var(--azul)}.heroi.verde{border-top-color:var(--bom)}
+.heroi.vermelho{border-top-color:var(--ruim)}.heroi.vermelho>b{color:#f19999}.heroi.cinza{border-top-color:#555}
+[data-ir]{cursor:pointer}[data-ir]:hover{filter:brightness(1.15)}
+.var{font-weight:700;font-size:12.5px}.var.sobe{color:#7fe07f}.var.desce{color:#f19999}
+.grade{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}@media(max-width:1000px){.grade{grid-template-columns:1fr}}
+.lado{display:flex;flex-direction:column;gap:0}
+.vivo{font-size:11px;color:#7fe07f;margin-left:8px;text-transform:none;letter-spacing:0}.vivo::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bom);margin-right:5px;animation:pulsa 1.6s infinite}
+@keyframes pulsa{0%{box-shadow:0 0 0 0 #0ca30c99}70%{box-shadow:0 0 0 8px #0ca30c00}100%{box-shadow:0 0 0 0 #0ca30c00}}
+.lin{display:grid;grid-template-columns:150px minmax(120px,1fr) 120px 150px 170px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--linha)}
+@media(max-width:1200px){.lin{grid-template-columns:120px 1fr 110px}.lin .mini:nth-child(n+4){display:none}}
+.quem{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:#555;margin-right:7px}.pt.on{background:var(--bom);box-shadow:0 0 6px var(--bom)}
+.barra{position:relative;height:30px;background:var(--cartao2);border-radius:8px;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#b8860b,var(--amarelo));border-radius:8px;transition:width .8s}
+.barra span{position:relative;line-height:30px;padding-left:10px;font-weight:700;font-size:13.5px;text-shadow:0 1px 2px #000}
+.mini{color:var(--texto2);font-size:13px;white-space:nowrap}
+.alerta{border-left:4px solid var(--medio);background:var(--cartao2);border-radius:8px;padding:8px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:2px}
+.alerta.alto{border-left-color:var(--ruim)}.alerta span{color:var(--texto2);font-size:13px}
+.venda{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linha);font-size:14px}
+.venda span{color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.venda em{font-style:normal;font-weight:700;text-align:right}.venda small{display:block;color:var(--texto3);font-weight:400;font-size:12px}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:190px;align-items:end}
+.semana .dia{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.semana i{width:70%;background:var(--azul);border-radius:6px 6px 0 0;min-height:4px}.semana .hoje i{background:var(--amarelo)}.semana .dom i{background:#555}
+.semana span{font-size:12px;color:var(--texto2)}.semana small{font-size:11.5px;color:var(--texto3)}
+/* Ligações: período */
+.periodo{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.periodo .filtro{margin:0}
+.periodo input{background:var(--cartao2);border:1px solid var(--linha);border-radius:8px;color:var(--texto);padding:6px 8px;font:inherit;color-scheme:dark}
+.okbox{background:#0ca30c22;border:1px solid #0ca30c66;color:#bdf0bd;border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:16px}
+details summary{cursor:pointer;color:var(--texto2);margin:6px 0}
 input.busca{background:var(--cartao2);border:1px solid var(--linha);border-radius:8px;color:var(--texto);padding:7px 10px;font:inherit;width:min(320px,100%);margin-bottom:10px}
 </style>
 </head>
@@ -124,63 +159,153 @@ function opTV(n) { return ((D && D.operadores) || []).filter(function (o) { retu
 function lig(n) { return ((G.ligacoes || {}).hoje || {})[n] || null; }
 function pend(n) { return ((D && D.vendasPendentes) || []).filter(function (v) { return !n || v.operador === n; }); }
 
-// ---------------- Resumo ----------------
+// ---------------- Resumo (vivo: placar do dia, alertas, últimas vendas e semana) ----------------
+function hojeISO() { var d = new Date(Date.now() - 3 * 3600e3); return d.toISOString().slice(0, 10); }
+function diaISO(delta) { var d = new Date(Date.now() - 3 * 3600e3 + delta * 864e5); return d.toISOString().slice(0, 10); }
+function vendasDia(d, n) {
+  var x = (G.vendasDias || {})[d] || {};
+  if (n) return x[n] || [0, 0];
+  return Object.keys(x).reduce(function (a, k) { return [a[0] + x[k][0], a[1] + x[k][1]]; }, [0, 0]);
+}
+function haQuanto(iso) {
+  var m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : m < 1440 ? 'há ' + Math.floor(m / 60) + 'h' + String(m % 60).padStart(2, '0') : dataHora(iso);
+}
+function variacao(a, b) {
+  if (!b) return '';
+  var p = Math.round(100 * (a - b) / b);
+  return '<span class="var ' + (p >= 0 ? 'sobe' : 'desce') + '">' + (p >= 0 ? '▲ ' : '▼ ') + Math.abs(p) + '%</span>';
+}
 function telaResumo() {
-  var ns = nomes(), tot = { vh: 0, fh: 0, vm: 0, fm: 0, at: 0, ag: 0, ve: 0 };
-  var linhas = ns.map(function (n) {
+  var ns = nomes(), linhas = [], tot = { vh: 0, fh: 0, vm: 0, fm: 0, at: 0, ag: 0, ve: 0 };
+  ns.forEach(function (n) {
     var o = opTV(n) || {}, l = lig(n) || {}, p = pend(n), venc = p.filter(function (v) { return v.vencida; }).length;
-    var vh = (o.vendasHoje || {}).qtd || 0, fh = (o.vendasHoje || {}).valor || 0, vm = (o.vendasMes || {}).qtd || 0, fm = (o.vendasMes || {}).valor || 0;
-    tot.vh += vh; tot.fh += fh; tot.vm += vm; tot.fm += fm; tot.at += l.atendidas || 0; tot.ag += p.length - venc; tot.ve += venc;
-    return '<tr><td class="nome">' + esc(n) + '</td><td class="n">' + vh + '</td><td class="n">' + brl(fh) + '</td><td class="n">' + int(l.atendidas) +
-      '</td><td class="n">' + pct(vh, l.atendidas) + '</td><td class="n">' + vm + '</td><td class="n">' + brl(fm) +
-      '</td><td class="n">' + (p.length - venc) + '</td><td class="n">' + (venc ? '<span class="tag no">' + venc + '</span>' : '0') + '</td></tr>';
-  }).join('');
-  var conf = (G.conferencia || {}).itens || [];
-  return '<div class="kpis">' +
-    k('Vendas hoje', tot.vh, brl(tot.fh)) + k('Vendas no mês', int(tot.vm), brl(tot.fm)) +
-    k('Ligações atendidas hoje', int(tot.at), 'conversão ' + pct(tot.vh, tot.at)) +
-    k('Links aguardando', tot.ag, 'enviados e ainda no prazo') + k('Links vencidos', tot.ve, 'sem pagamento depois do vencimento') +
-    k('Conferência EVO', conf.length, conf.length ? 'vendas para conferir' : 'nenhuma divergência') + '</div>' +
-    '<div class="c rolar"><h2>Por vendedor</h2><table><thead><tr><th>Vendedor</th><th class="n">Vendas hoje</th><th class="n">Faturado hoje</th>' +
-    '<th class="n">Atendidas hoje</th><th class="n">Conversão hoje</th><th class="n">Vendas mês</th><th class="n">Faturado mês</th>' +
-    '<th class="n">Links aguardando</th><th class="n">Links vencidos</th></tr></thead><tbody>' + linhas +
-    '<tr class="total"><td>Total</td><td class="n">' + tot.vh + '</td><td class="n">' + brl(tot.fh) + '</td><td class="n">' + int(tot.at) +
-    '</td><td class="n">' + pct(tot.vh, tot.at) + '</td><td class="n">' + tot.vm + '</td><td class="n">' + brl(tot.fm) +
-    '</td><td class="n">' + tot.ag + '</td><td class="n">' + tot.ve + '</td></tr></tbody></table>' +
-    '<p class="legenda">Vendas = só as pagas, pela data do pagamento (mesma regra da TV 2). Conversão = vendas pagas ÷ ligações atendidas no discador; vendas fechadas pelo WhatsApp também entram nas vendas.</p></div>';
+    var x = { n: n, vh: (o.vendasHoje || {}).qtd || 0, fh: (o.vendasHoje || {}).valor || 0, vm: (o.vendasMes || {}).qtd || 0, fm: (o.vendasMes || {}).valor || 0,
+      at: l.atendidas || 0, ag: p.length - venc, ve: venc, on: o.status && o.status !== 'offline', st: o.status || 'offline' };
+    ['vh', 'fh', 'vm', 'fm', 'at', 'ag', 've'].forEach(function (c) { tot[c] += x[c]; });
+    linhas.push(x);
+  });
+  linhas.sort(function (a, b) { return b.vh - a.vh || b.fh - a.fh || b.vm - a.vm; });
+  var max = Math.max.apply(null, linhas.map(function (x) { return x.vh; }).concat([1]));
+  var ontem = vendasDia(diaISO(-1)), conf = G.conferencia || {}, nconf = (conf.itens || []).length;
+  var logados = linhas.filter(function (x) { return x.on; }).length;
+
+  var heroi = '<div class="herois">' +
+    heroiCard('Vendas hoje', tot.vh, brl(tot.fh) + ' · ontem ' + ontem[0] + ' ' + variacao(tot.vh, ontem[0]), 'amarelo') +
+    heroiCard('Conversão hoje', pct(tot.vh, tot.at), int(tot.at) + ' ligações atendidas · ' + logados + ' no discador agora', 'azul') +
+    heroiCard('Mês', int(tot.vm) + ' vendas', brl(tot.fm) + ' · ticket ' + brl(tot.vm ? tot.fm / tot.vm : 0), 'verde') +
+    heroiCard('Links sem pagamento', tot.ag + tot.ve, '<b class="at">' + tot.ag + ' aguardando</b> · <b class="no">' + tot.ve + ' vencidos</b> (3 dias)', tot.ve ? 'vermelho' : 'cinza', 'links') +
+    heroiCard('Conferência EVO', nconf ? nconf + ' para ver' : 'tudo certo', (conf.conferidas || 0) + ' vendas de 7 dias conferidas', nconf ? 'vermelho' : 'verde', 'conferencia') +
+    '</div>';
+
+  var placar = linhas.filter(function (x) { return x.vh || x.at || x.on || x.vm; }).map(function (x, i) {
+    var med = x.vh && i < 3 ? ['🥇', '🥈', '🥉'][i] : '';
+    return '<div class="lin"><div class="quem"><span class="pt ' + (x.on ? 'on' : '') + '" title="' + esc(x.st) + '"></span>' + esc(x.n) + ' ' + med + '</div>' +
+      '<div class="barra"><i style="width:' + (100 * x.vh / max) + '%"></i><span>' + x.vh + ' venda' + (x.vh === 1 ? '' : 's') + ' · ' + brl(x.fh) + '</span></div>' +
+      '<div class="mini">' + int(x.at) + ' atend. · ' + pct(x.vh, x.at) + '</div>' +
+      '<div class="mini">mês ' + x.vm + ' · ' + brl(x.fm) + '</div>' +
+      '<div class="mini">' + (x.ve ? '<span class="tag no">' + x.ve + ' vencidos</span> ' : '') + (x.ag ? '<span class="tag at">' + x.ag + ' aguardando</span>' : '') + '</div></div>';
+  }).join('') || '<div class="vazio">Ninguém vendeu nem atendeu ainda hoje.</div>';
+
+  var alertas = [];
+  (conf.itens || []).forEach(function (i) { alertas.push({ n: 'alto', t: (TIPOS[i.tipo] || i.tipo) + ' · ' + i.operador, d: i.cliente + ' (venda ' + i.id + ')', a: 'conferencia' }); });
+  (G.avisos || []).forEach(function (a) { alertas.push({ n: a.nivel, t: a.titulo + ' · ' + a.operador, d: a.detalhe, a: a.origem === 'ligacoes' ? 'ligacoes' : '' }); });
+  alertas.sort(function (a, b) { return (a.n === 'alto' ? 0 : 1) - (b.n === 'alto' ? 0 : 1); });
+  var alertasH = alertas.slice(0, 8).map(function (a) {
+    return '<div class="alerta ' + (a.n === 'alto' ? 'alto' : '') + '"' + (a.a ? ' data-ir="' + a.a + '"' : '') + '><b>' + esc(a.t) + '</b><span>' + esc(a.d) + '</span></div>';
+  }).join('') || '<div class="vazio">Nenhum alerta agora. 👌</div>';
+
+  var ult = ((D && D.vendasRecentes) || []).slice(0, 8).map(function (v) {
+    return '<div class="venda"><b>' + esc(v.operador) + '</b><span>' + esc(v.cliente) + ' · ' + esc(v.plano) + '</span><em>' + brl(v.valor) + '<small>' + haQuanto(v.quando) + '</small></em></div>';
+  }).join('') || '<div class="vazio">Sem vendas recentes.</div>';
+
+  var sem = [], mx = 1;
+  for (var i = -6; i <= 0; i++) { var d = diaISO(i), v = i === 0 ? [tot.vh, tot.fh] : vendasDia(d); sem.push([d, v]); mx = Math.max(mx, v[0]); }
+  var semana = '<div class="semana">' + sem.map(function (s) {
+    var dom = new Date(s[0] + 'T12:00:00').getDay() === 0;
+    return '<div class="dia' + (s[0] === hojeISO() ? ' hoje' : '') + (dom ? ' dom' : '') + '"><b>' + s[1][0] + '</b><i style="height:' + (4 + 96 * s[1][0] / mx) + '%"></i><span>' +
+      ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(s[0] + 'T12:00:00').getDay()] + ' ' + dataBR(s[0]) + '</span><small>' + brl(s[1][1]).replace(',00', '') + '</small></div>';
+  }).join('') + '</div>';
+
+  return heroi + '<div class="grade"><div class="c"><h2>Placar de hoje <span class="vivo">ao vivo</span></h2>' + placar + '</div>' +
+    '<div class="lado"><div class="c"><h2>Alertas</h2>' + alertasH + '</div><div class="c"><h2>Últimas vendas</h2>' + ult + '</div></div></div>' +
+    '<div class="c"><h2>Vendas pagas nos últimos 7 dias</h2>' + semana + '</div>';
+}
+function heroiCard(t, v, p, cor, ir) {
+  return '<div class="heroi ' + cor + '"' + (ir ? ' data-ir="' + ir + '"' : '') + '><small>' + esc(t) + '</small><b>' + v + '</b><p>' + p + '</p></div>';
 }
 function k(t, v, p) { return '<div class="k"><small>' + esc(t) + '</small><b>' + v + '</b><p>' + esc(p) + '</p></div>'; }
 
-// ---------------- Ligações ----------------
+// ---------------- Ligações (com pesquisa por período) ----------------
+var perIni = null, perFim = null;
+function somaPeriodo(ini, fim) {
+  var L = G.ligacoes || {}, dias = Object.keys(L.dias || {}).filter(function (d) { return d >= ini && d <= fim; }).sort(), por = {};
+  function pega(n) { return por[n] || (por[n] = { atendidas: 0, faladoSeg: 0, logadoSeg: 0, pausaSeg: 0, tabulandoSeg: 0, dias: 0, discadas: 0, vendas: 0, valor: 0 }); }
+  dias.forEach(function (d) {
+    Object.keys(L.dias[d]).forEach(function (n) {
+      var o = L.dias[d][n], p = pega(n);
+      ['atendidas', 'faladoSeg', 'logadoSeg', 'pausaSeg', 'tabulandoSeg'].forEach(function (c) { p[c] += o[c] || 0; });
+      if ((o.logadoSeg || 0) >= 600) p.dias++;
+    });
+  });
+  Object.keys(L.discadorDias || {}).forEach(function (d) { if (d >= ini && d <= fim) Object.keys(L.discadorDias[d]).forEach(function (n) { pega(n).discadas += L.discadorDias[d][n]; }); });
+  Object.keys(G.vendasDias || {}).forEach(function (d) { if (d >= ini && d <= fim) Object.keys(G.vendasDias[d]).forEach(function (n) { var p = pega(n); p.vendas += G.vendasDias[d][n][0]; p.valor += G.vendasDias[d][n][1]; }); });
+  return { dias: dias, por: por };
+}
 function telaLigacoes() {
-  var L = G.ligacoes || {}, hoje = L.hoje || {};
-  var ns = Object.keys(hoje).sort(function (a, b) { return (hoje[b].atendidas || 0) - (hoje[a].atendidas || 0); });
-  var corpo = ns.length ? ns.map(function (n) {
-    var o = hoje[n];
-    var pausas = Object.keys(o.pausas || {}).map(function (p) { return esc(p) + ' ' + hm(o.pausas[p]); }).join(' · ');
-    return '<tr><td class="nome">' + esc(n) + '<div class="sub">ramal ' + esc(o.ramal) + '</div></td><td>' + hora(o.primeiroLogin) + ' – ' + hora(o.ultimoLogout) +
-      '</td><td class="n">' + hm(o.logadoSeg) + '</td><td class="n">' + int(o.atendidas) + '</td><td class="n">' + hm(o.faladoSeg) + '</td><td class="n">' + mmss(o.tmaSeg) +
-      '</td><td class="n">' + hm(o.pausaSeg) + '</td><td class="n">' + hm(o.tabulandoSeg) + '</td><td class="n">' + esc(o.ocupacao) + '%</td><td class="sub">' + (pausas || '—') + '</td></tr>';
-  }).join('') : '<tr><td colspan="10" class="vazio">Sem dados do discador hoje.</td></tr>';
-  var dias = Object.keys(L.historico || {}).sort(), quem = {};
-  dias.forEach(function (d) { Object.keys(L.historico[d]).forEach(function (n) { quem[n] = 1; }); });
-  var hist = Object.keys(quem).sort().map(function (n) {
-    return '<tr><td class="nome">' + esc(n) + '</td>' + dias.map(function (d) {
-      var x = (L.historico[d] || {})[n];
-      return '<td class="n">' + (x ? int(x.atendidas) + '<div class="sub">' + hm(x.faladoSeg) + '</div>' : '—') + '</td>';
-    }).join('') + '</tr>';
-  }).join('');
-  var ddias = Object.keys(L.discador || {}).sort().slice(-14), dquem = {};
-  ddias.forEach(function (d) { Object.keys(L.discador[d]).forEach(function (n) { dquem[n] = 1; }); });
-  var disc = Object.keys(dquem).sort().map(function (n) {
-    return '<tr><td class="nome">' + esc(n) + '</td>' + ddias.map(function (d) { return '<td class="n">' + int((L.discador[d] || {})[n] || 0) + '</td>'; }).join('') + '</tr>';
-  }).join('');
-  return '<div class="c rolar"><h2>Hoje no discador</h2><table><thead><tr><th>Vendedor</th><th>Login – logout</th><th class="n">Logado</th><th class="n">Atendidas</th>' +
-    '<th class="n">Falado</th><th class="n">TMA</th><th class="n">Pausa</th><th class="n">Tabulando</th><th class="n">Ocupação</th><th>Pausas por motivo</th></tr></thead><tbody>' + corpo + '</tbody></table></div>' +
-    (dias.length ? '<div class="c rolar"><h2>Atendidas por dia (e tempo falado)</h2><table><thead><tr><th>Vendedor</th>' + dias.map(function (d) { return '<th class="n">' + dataBR(d) + '</th>'; }).join('') +
-      '</tr></thead><tbody>' + hist + '</tbody></table></div>' : '') +
-    (ddias.length ? '<div class="c rolar"><h2>Ligações discadas por dia (todas as tentativas)</h2><table><thead><tr><th>Vendedor</th>' + ddias.map(function (d) { return '<th class="n">' + dataBR(d) + '</th>'; }).join('') +
-      '</tr></thead><tbody>' + disc + '</tbody></table></div>' : '');
+  var hoje = hojeISO(), L = G.ligacoes || {};
+  perIni = perIni || hoje; perFim = perFim || hoje;
+  var desde = Object.keys(L.dias || {}).sort()[0] || hoje;
+  var atalhos = [['Hoje', hoje, hoje], ['Ontem', diaISO(-1), diaISO(-1)], ['7 dias', diaISO(-6), hoje], ['Este mês', hoje.slice(0, 8) + '01', hoje]];
+  var pm = new Date(hoje.slice(0, 8) + '01T12:00:00'); pm.setDate(0);
+  atalhos.push(['Mês passado', pm.toISOString().slice(0, 8) + '01', pm.toISOString().slice(0, 10)]);
+  var filtro = '<div class="c periodo"><div class="filtro">' + atalhos.map(function (a) {
+    return '<button data-per="' + a[1] + '|' + a[2] + '" aria-pressed="' + (perIni === a[1] && perFim === a[2]) + '">' + a[0] + '</button>';
+  }).join('') + '</div><label>De <input type="date" id="perIni" min="' + desde + '" max="' + hoje + '" value="' + perIni + '"></label>' +
+    '<label>até <input type="date" id="perFim" min="' + desde + '" max="' + hoje + '" value="' + perFim + '"></label>' +
+    '<span class="sub">Dados do discador desde ' + dataBR(desde) + '/' + desde.slice(0, 4) + '.</span></div>';
+
+  var S = somaPeriodo(perIni, perFim), ns = Object.keys(S.por).filter(function (n) { var p = S.por[n]; return p.atendidas || p.logadoSeg || p.vendas || p.discadas; })
+    .sort(function (a, b) { return S.por[b].atendidas - S.por[a].atendidas; });
+  var t = { atendidas: 0, faladoSeg: 0, logadoSeg: 0, pausaSeg: 0, tabulandoSeg: 0, discadas: 0, vendas: 0, valor: 0 };
+  var corpo = ns.map(function (n) {
+    var p = S.por[n]; Object.keys(t).forEach(function (c) { t[c] += p[c]; });
+    return '<tr><td class="nome">' + esc(n) + '</td><td class="n">' + p.dias + '</td><td class="n">' + int(p.discadas) + '</td><td class="n"><b>' + int(p.atendidas) + '</b></td><td class="n">' +
+      (p.dias ? int(Math.round(p.atendidas / p.dias)) : '—') + '</td><td class="n">' + hm(p.faladoSeg) + '</td><td class="n">' + mmss(p.atendidas ? p.faladoSeg / p.atendidas : 0) +
+      '</td><td class="n">' + hm(p.logadoSeg) + '</td><td class="n">' + hm(p.pausaSeg) + '</td><td class="n">' + hm(p.tabulandoSeg) + '</td><td class="n">' + p.vendas +
+      '</td><td class="n">' + pct(p.vendas, p.atendidas) + '</td><td class="n">' + brl(p.valor) + '</td></tr>';
+  }).join('') || '<tr><td colspan="13" class="vazio">Sem dados do discador nesse período (os dias antigos vão sendo carregados aos poucos).</td></tr>';
+  var tot = ns.length ? '<tr class="total"><td>Total</td><td></td><td class="n">' + int(t.discadas) + '</td><td class="n">' + int(t.atendidas) + '</td><td></td><td class="n">' + hm(t.faladoSeg) +
+    '</td><td class="n">' + mmss(t.atendidas ? t.faladoSeg / t.atendidas : 0) + '</td><td class="n">' + hm(t.logadoSeg) + '</td><td class="n">' + hm(t.pausaSeg) + '</td><td class="n">' + hm(t.tabulandoSeg) +
+    '</td><td class="n">' + t.vendas + '</td><td class="n">' + pct(t.vendas, t.atendidas) + '</td><td class="n">' + brl(t.valor) + '</td></tr>' : '';
+  var titulo = perIni === perFim ? dataBR(perIni) + '/' + perIni.slice(0, 4) : dataBR(perIni) + ' a ' + dataBR(perFim);
+  var resumoPer = '<div class="c rolar"><h2>Período ' + titulo + '</h2><table><thead><tr><th>Vendedor</th><th class="n">Dias</th><th class="n">Discadas</th><th class="n">Atendidas</th><th class="n">Por dia</th>' +
+    '<th class="n">Falado</th><th class="n">TMA</th><th class="n">Logado</th><th class="n">Pausa</th><th class="n">Tabulando</th><th class="n">Vendas</th><th class="n">Conversão</th><th class="n">Faturado</th></tr></thead><tbody>' +
+    corpo + tot + '</tbody></table><p class="legenda">Dias = dias com 10 min ou mais logado. Conversão = vendas pagas no período ÷ ligações atendidas (vendas do WhatsApp também entram). Discadas = todas as tentativas do discador.</p></div>';
+
+  // por dia dentro do período
+  var porDia = '';
+  if (S.dias.length > 1 && S.dias.length <= 62) {
+    porDia = '<div class="c rolar"><h2>Atendidas por dia</h2><table><thead><tr><th>Vendedor</th>' + S.dias.map(function (d) { return '<th class="n">' + dataBR(d) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      ns.map(function (n) {
+        return '<tr><td class="nome">' + esc(n) + '</td>' + S.dias.map(function (d) {
+          var x = (L.dias[d] || {})[n], v = ((G.vendasDias || {})[d] || {})[n];
+          return '<td class="n">' + (x && (x.atendidas || x.logadoSeg) ? int(x.atendidas) : '—') + (v ? '<div class="sub">' + v[0] + ' vend.</div>' : '') + '</td>';
+        }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  // detalhe de hoje (login, pausas por motivo), só quando o período é hoje
+  var detalhe = '';
+  if (perIni === hoje && perFim === hoje) {
+    var H = L.hoje || {}, hs = Object.keys(H).sort(function (a, b) { return (H[b].atendidas || 0) - (H[a].atendidas || 0); });
+    detalhe = '<div class="c rolar"><h2>Hoje no discador, detalhe</h2><table><thead><tr><th>Vendedor</th><th>Login – logout</th><th class="n">Ocupação</th><th>Pausas por motivo</th></tr></thead><tbody>' +
+      (hs.map(function (n) {
+        var o = H[n], pausas = Object.keys(o.pausas || {}).map(function (p) { return esc(p) + ' ' + hm(o.pausas[p]); }).join(' · ');
+        return '<tr><td class="nome">' + esc(n) + '<div class="sub">ramal ' + esc(o.ramal) + '</div></td><td>' + hora(o.primeiroLogin) + ' – ' + hora(o.ultimoLogout) + '</td><td class="n">' + esc(o.ocupacao) + '%</td><td class="sub">' + (pausas || '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" class="vazio">Sem dados do discador hoje.</td></tr>') + '</tbody></table></div>';
+  }
+  return filtro + resumoPer + detalhe + porDia;
 }
 
 // ---------------- Vendas e conversão ----------------
@@ -218,7 +343,7 @@ function telaLinks() {
     return '<tr><td>' + dataHora(v.venda || v.quando) + '</td><td class="nome">' + esc(v.operador) + '</td><td>' + esc(v.cliente) + '</td><td>' + esc(v.plano) + '</td><td>' + esc(v.unidade) +
       '</td><td class="n">' + brl(v.valor) + '</td><td>' + (v.vencida ? '<span class="tag no">Vencido</span>' : '<span class="tag at">Aguardando</span>') + '</td><td class="n">' + esc(v.id) + '</td></tr>';
   }).join('') || '<tr><td colspan="8" class="vazio">Nenhum link nessa situação.</td></tr>';
-  return '<div class="c rolar"><h2>Links enviados sem pagamento, por vendedor (mês)</h2><table><thead><tr><th>Vendedor</th><th class="n">Enviados</th><th class="n">Aguardando</th><th class="n">Vencidos</th><th class="n">Valor</th></tr></thead><tbody>' + porOp + '</tbody></table>' +
+  return '<div class="c rolar"><h2>Links enviados sem pagamento, por vendedor (lançados nos últimos 3 dias)</h2><table><thead><tr><th>Vendedor</th><th class="n">Enviados</th><th class="n">Aguardando</th><th class="n">Vencidos</th><th class="n">Valor</th></tr></thead><tbody>' + porOp + '</tbody></table>' +
     '<p class="legenda">Venda lançada no EVO e ainda sem pagamento. Vencido = a cobrança passou do vencimento sem pagar. Quando o cliente paga, a venda sai daqui e entra nas vendas.</p></div>' +
     '<div class="c rolar"><h2>Lista</h2><div class="filtro">' + ['todos', 'aguardando', 'vencidos'].map(function (f) {
       return '<button data-flinks="' + f + '" aria-pressed="' + (filtroLinks === f) + '">' + { todos: 'Todos', aguardando: 'Aguardando', vencidos: 'Vencidos' }[f] + '</button>';
@@ -236,12 +361,17 @@ function telaConferencia() {
     return '<tr><td class="nome">' + esc(i.operador) + '</td><td class="n">' + esc(i.id) + '</td><td>' + dataHora(i.quando) + '</td><td>' + esc(i.cliente) + '</td><td>' + esc(i.plano) +
       '</td><td class="n">' + brl(i.valor) + '</td><td><span class="tag ' + (i.tipo === 'refeita' ? 'at' : 'no') + '">' + esc(TIPOS[i.tipo] || i.tipo) + '</span><div class="sub">' + esc(i.motivo) + '</div></td></tr>';
   }).join('') || '<tr><td colspan="7" class="vazio">Nenhuma divergência.</td></tr>';
-  return '<div class="kpis">' + k('Vendas conferidas', C.conferidas + ' de ' + C.total, 'pagas desde ' + (C.desde ? C.desde.slice(8, 10) + '/' + C.desde.slice(5, 7) : 'o início do mês') + ' (últimos ' + (C.dias || 7) + ' dias), conferidas de novo no EVO') +
+  var okbox = C.itens.length ? '' : '<div class="okbox">✓ Nenhuma venda fora do padrão: as ' + C.conferidas + ' vendas pagas desde ' + dataBR(C.desde) + ' estão certas no EVO.</div>';
+  var okLista = (C.ok || []).map(function (i) {
+    return '<tr><td class="nome">' + esc(i.operador) + '</td><td class="n">' + esc(i.id) + '</td><td>' + dataHora(i.quando) + '</td><td>' + esc(i.cliente) + '</td><td>' + esc(i.plano) + '</td><td class="n">' + brl(i.valor) + '</td><td><span class="tag ok">Certa no EVO</span></td></tr>';
+  }).join('');
+  var conferidas = okLista ? '<div class="c rolar"><details><summary>Ver as ' + (C.ok || []).length + ' vendas conferidas e certas</summary><table><thead><tr><th>Vendedor</th><th class="n">Venda EVO</th><th>Pago em</th><th>Cliente</th><th>Plano</th><th class="n">Valor</th><th>Situação</th></tr></thead><tbody>' + okLista + '</tbody></table></details></div>' : '';
+  return okbox + '<div class="kpis">' + k('Vendas conferidas', C.conferidas + ' de ' + C.total, 'pagas desde ' + (C.desde ? C.desde.slice(8, 10) + '/' + C.desde.slice(5, 7) : 'o início do mês') + ' (últimos ' + (C.dias || 7) + ' dias), conferidas de novo no EVO') +
     Object.keys(TIPOS).map(function (t) { return cont[t] ? k(TIPOS[t], cont[t], '') : ''; }).join('') + '</div>' +
     '<div class="c rolar"><h2>Vendas contadas como pagas que não batem com o EVO</h2><div class="filtro"><button data-fconf="todos" aria-pressed="' + (filtroConf === 'todos') + '">Todas</button>' +
     Object.keys(TIPOS).filter(function (t) { return cont[t]; }).map(function (t) { return '<button data-fconf="' + t + '" aria-pressed="' + (filtroConf === t) + '">' + TIPOS[t] + '</button>'; }).join('') +
     '</div><table><thead><tr><th>Vendedor</th><th class="n">Venda EVO</th><th>Pago em</th><th>Cliente</th><th>Plano</th><th class="n">Valor</th><th>O que houve</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
-    '<p class="legenda">Antes de apontar, o cliente é procurado no EVO pelo código e pelo nome completo em todas as unidades (o código muda quando a oportunidade vira aluno). Só aponta: essas vendas continuam contando na TV e na comissão até alguém corrigir no EVO ou nos ajustes. Conferido em ' + dataHora(C.em) + '.</p></div>';
+    '<p class="legenda">Antes de apontar, o cliente é procurado no EVO pelo código e pelo nome completo em todas as unidades (o código muda quando a oportunidade vira aluno). Só aponta: essas vendas continuam contando na TV e na comissão até alguém corrigir no EVO ou nos ajustes. Conferido em ' + dataHora(C.em) + '.</p></div>' + conferidas;
 }
 
 // ---------------- Links do Balcão ----------------
@@ -288,12 +418,21 @@ document.querySelector('.abas').addEventListener('click', function (e) {
   desenhar();
 });
 document.getElementById('conteudo').addEventListener('click', function (e) {
+  var ir = e.target.closest('[data-ir]'); if (ir) { aba = ir.dataset.ir; try { history.replaceState(null, '', '#aba=' + aba); } catch (x) {} desenhar(); window.scrollTo(0, 0); return; }
+  var pe = e.target.closest('[data-per]'); if (pe) { perIni = pe.dataset.per.split('|')[0]; perFim = pe.dataset.per.split('|')[1]; desenhar(); return; }
   var f = e.target.closest('[data-flinks]'); if (f) { filtroLinks = f.dataset.flinks; desenhar(); return; }
   var c = e.target.closest('[data-fconf]'); if (c) { filtroConf = c.dataset.fconf; desenhar(); return; }
   var cp = e.target.closest('[data-copiar]');
   if (cp) { try { navigator.clipboard.writeText(cp.dataset.copiar); cp.textContent = 'copiado'; } catch (x) {} }
 });
 
+document.getElementById('conteudo').addEventListener('change', function (e) {
+  if (e.target.id === 'perIni' || e.target.id === 'perFim') {
+    perIni = document.getElementById('perIni').value || perIni; perFim = document.getElementById('perFim').value || perFim;
+    if (perIni > perFim) { var t = perIni; perIni = perFim; perFim = t; }
+    desenhar();
+  }
+});
 carregarTV().then(desenhar);
 // atualiza a cada 5 min (a coleta roda a cada 5 min)
 setInterval(function () {
