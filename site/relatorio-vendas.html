@@ -46,7 +46,7 @@ tr.total td{font-weight:700;border-top:2px solid var(--linha)}
 a{color:var(--amarelo)}
 .acoes{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 .acoes button{background:var(--cartao2);color:var(--texto);border:1px solid var(--linha);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;align-items:start}
 @media(max-width:900px){.grade{grid-template-columns:1fr}}
 .rank{display:grid;grid-template-columns:26px minmax(80px,1.1fr) minmax(70px,1fr) 52px 100px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
 .rank .pos{color:var(--texto3);font-weight:700;text-align:right}.rank .nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -63,6 +63,46 @@ a{color:var(--amarelo)}
 .insight.alerta{border-left-color:var(--ruim)}.insight.bom{border-left-color:var(--bom)}.insight.info{border-left-color:var(--azul)}
 .insight b{color:var(--texto)}.insight span{color:var(--texto2)}
 .var{font-weight:700;font-size:12.5px}.var.sobe{color:#7fe07f}.var.desce{color:#f19999}
+.destaques{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:14px}
+.dest{background:var(--cartao);border:1px solid var(--linha);border-left:5px solid var(--amarelo);border-radius:12px;padding:12px 16px}
+.dest small{color:var(--texto3);font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.5px}
+.dest b{display:block;font-size:26px;line-height:1.2;margin:3px 0}.dest b span{color:var(--texto3);font-size:18px}.dest p{color:var(--texto2);font-size:13.5px}
+.dest.verde{border-left-color:var(--bom)}.dest.vermelho{border-left-color:var(--ruim)}.dest.vermelho b{color:#f19999}.dest.azul{border-left-color:var(--azul)}
+.lb{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px 56px;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}
+.lb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.lb i{height:16px;background:var(--cartao2);border-radius:5px;overflow:hidden}
+.lb s{display:block;height:100%;background:linear-gradient(90deg,#b8860b,var(--amarelo));border-radius:5px}.lb.azul s{background:var(--azul)}
+.lb b{text-align:right;font-variant-numeric:tabular-nums}.lb em{font-style:normal;text-align:right;color:var(--texto3);font-size:13px}
+details.c summary{font-weight:600}
+/* aba Relatório: painéis no estilo da TV Black (escuro, borda com brilho leve, rótulos em caixa-alta mono) */
+.rel{--mono:Consolas,'JetBrains Mono','Courier New',monospace;--ouro:#EEAE0E;--ciano:#4cc9f0}
+.rel .pn{position:relative;background:linear-gradient(180deg,#17160f 0%,#121210 100%);border:1px solid #3a3420;border-radius:16px;padding:18px 22px;margin-bottom:14px;box-shadow:0 0 0 1px #00000040,0 0 24px -12px #eeae0e40 inset}
+.rel .rot{font:600 12px var(--mono);letter-spacing:2.2px;text-transform:uppercase;color:var(--ouro);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.rel .rot i{width:7px;height:7px;border-radius:50%;background:var(--ouro);box-shadow:0 0 8px var(--ouro)}
+.rel .rot i.verde{background:#3ddc84;box-shadow:0 0 8px #3ddc84}.rel .rot i.vermelho{background:#ff6b6b;box-shadow:0 0 8px #ff6b6b}
+.rel .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}@media(max-width:900px){.rel .hero{grid-template-columns:1fr}}
+.rel .duo{display:flex;gap:48px;align-items:flex-end;flex-wrap:wrap}.rel .big.ouro{color:var(--ouro);font-size:52px}
+.rel .big{font-size:68px;font-weight:800;line-height:1;color:#fff;letter-spacing:-1px}.rel .big span{font-size:22px;font-weight:600;color:var(--texto3);margin-left:10px;letter-spacing:0}
+.rel .sub2{font:13.5px var(--mono);color:var(--texto3);margin-top:8px}.rel .sub2 b{color:var(--texto);font-weight:700}
+.rel .split{border-left:1px solid #3a3420;padding-left:28px}
+.rel .fv{display:flex;justify-content:space-between;gap:16px}.rel .fv b{display:block;font-size:40px;font-weight:800;color:var(--ouro);line-height:1.05}
+.rel .fv .vipc{text-align:right}.rel .fv .vipc b{color:var(--ciano)}.rel .fv small{font:12px var(--mono);color:var(--texto3);letter-spacing:1px}
+.rel .trilho{height:8px;border-radius:5px;background:var(--ciano);margin-top:12px;overflow:hidden}.rel .trilho s{display:block;height:100%;background:var(--ouro)}
+.rel .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:900px){.rel .tres{grid-template-columns:1fr}}
+.rel .tres .pn{margin-bottom:14px}.rel .pn.verde{border-color:#2c5a3c;box-shadow:0 0 24px -12px #3ddc8450 inset}.rel .pn.vermelho{border-color:#5a2c2c;box-shadow:0 0 24px -12px #ff6b6b50 inset}
+.rel .nome{font-size:30px;font-weight:800;color:#fff;line-height:1.15}
+.rel .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px}
+.rel .chip{display:grid;grid-template-columns:24px 1fr auto 84px;gap:10px;align-items:center;background:#1c1b17;border:1px solid #2f2c22;border-radius:9px;padding:8px 12px;font-size:15px}
+.rel .chip .pos{font:12px var(--mono);color:var(--texto3);text-align:right}.rel .chip .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rel .chip b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}.rel .chip em{font:normal 12px var(--mono);color:var(--texto3);text-align:right}
+.rel .chip.top{border-color:#7a5f12;background:#221d10}.rel .chip.top .pos{color:var(--ouro)}
+.rel .chip.baixo{border-color:#4a2626}.rel .chip.baixo .pos{color:#ff6b6b}
+.rel .planos{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px}
+.rel .plano{display:grid;grid-template-columns:1fr auto 92px;gap:10px;align-items:center;background:#1c1b17;border:1px solid #3a3420;border-left:3px solid var(--ouro);border-radius:9px;padding:10px 14px}
+.rel .plano.vip{border-color:#1f3a45;border-left-color:var(--ciano)}.rel .plano span{font-weight:700;font-size:15.5px}
+.rel .plano b{font-size:24px;color:#fff;font-variant-numeric:tabular-nums}.rel .plano em{font:normal 12.5px var(--mono);color:var(--texto3);text-align:right}
+.rel .rodape{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#141310;border:1px solid #2f2c22;border-radius:12px;padding:11px 16px;margin-bottom:14px;font-size:15px;color:var(--texto2)}
+.rel .rodape b{color:#fff}.rel .pill{background:var(--ouro);color:#111;font:700 11px var(--mono);letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:5px}.rel .sep{color:var(--texto3)}
+.rel details summary{list-style:none;cursor:pointer}.rel details summary .rot{margin:0}
 </style>
 </head>
 <body>
@@ -83,7 +123,16 @@ a{color:var(--amarelo)}
 </div>
 <script src="cripto.js" data-arquivo="relvendas.enc" data-var="REL" data-sal="ufit-dp" data-titulo="Relatório de vendas" data-pedir-sempre></script>
 <script type="text/plain" class="app">
-var R = window.REL;
+var R = limpar(window.REL);
+// nomes como vêm do EVO: "Ufit Academia - Bombinhas" → "Bombinhas"; formas de pagamento em inglês → português
+function limpar(r) {
+  var F = { 'credit card': 'Cartão de crédito', 'debit card': 'Cartão de débito', 'bank slip': 'Boleto', 'deposit': 'Depósito', 'cash': 'Dinheiro', 'check': 'Cheque', 'pix': 'Pix' };
+  (r.vendas || []).forEach(function (v) {
+    v.unidade = String(v.unidade || '—').replace(/^\s*u\s?fit(\s+academia)?\s*[-–]?\s*/i, '') || v.unidade;
+    v.forma = String(v.forma || '').split(' + ').map(function (f) { return F[f.trim().toLowerCase()] || f; }).join(' + ');
+  });
+  return r;
+}
 var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 var est = { aba: 'lista', base: 'pago', mes: '', de: '', ate: '', unidade: '', vendedor: '', forma: '', plano: '', busca: '', ord: 'data', desc: true, rapido: 'tudo' };
@@ -211,73 +260,100 @@ function baixarCSV() {
   a.download = 'vendas_' + periodo().join('_a_') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 
-// ------------------------------------------------------------ aba Relatório
-function ranking(g, total, max, classe, lim) {
-  if (!g.length) return '<p class="vazio">Sem vendas.</p>';
-  var topo = g[0].qtd || 1;
-  return g.slice(0, lim || 30).map(function (x, i) {
-    return '<div class="rank ' + (classe || '') + '"><span class="pos">' + (i + 1) + 'º</span><span class="nome" title="' + esc(x.nome) + '">' + esc(x.nome) + '</span>' +
-      '<div class="barra"><i style="width:' + Math.max(2, 100 * x.qtd / topo) + '%"></i><span>' + int(x.qtd) + ' vendas</span></div>' +
-      '<em>' + pct(x.qtd, total) + '</em><em>' + brl(x.valor) + '</em></div>';
-  }).join('');
+// ------------------------------------------------------------ aba Relatório (resumo em números da lista, com os mesmos filtros)
+function categoria(p) {
+  p = norm(p);
+  var fam = /vip/.test(p) ? 'VIP' : 'FIT';
+  var tipo = /recorr/.test(p) ? 'Recorrente' : /anual/.test(p) ? 'Anual' : /semestr/.test(p) ? 'Semestral' : /mensal/.test(p) ? 'Mensal' : 'Outros';
+  return tipo + ' ' + fam;
 }
+var ORDEM_CAT = ['Anual FIT', 'Anual VIP', 'Recorrente FIT', 'Recorrente VIP', 'Semestral FIT', 'Semestral VIP', 'Mensal FIT', 'Mensal VIP', 'Outros FIT', 'Outros VIP'];
+function mesesDe(l) { var s = {}; l.forEach(function (v) { s[dataDe(v).slice(0, 7)] = 1; }); return Object.keys(s).sort(); }
+function mesCurto(m) { return MESES[+m.slice(5, 7) - 1].replace(/^./, function (c) { return c.toUpperCase(); }); }
+// tabela com uma coluna por mês (quando o período pega mais de um) + total, valor e %
+function tabelaResumo(titulo, l, chave, ordem) {
+  var ms = mesesDe(l), varios = ms.length > 1, n = l.length, g = agrupar(l, chave);
+  if (ordem) g.sort(function (a, b) { var x = ordem.indexOf(a.nome), y = ordem.indexOf(b.nome); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+  var h = '<div class="c"><h2>' + titulo + '</h2><div class="tabela"><table><thead><tr><th style="cursor:default"></th>' +
+    (varios ? ms.map(function (m) { return '<th class="n" style="cursor:default">' + mesCurto(m) + '</th>'; }).join('') : '') +
+    '<th class="n" style="cursor:default">Vendas</th><th class="n" style="cursor:default">%</th><th class="n" style="cursor:default">Valor</th></tr></thead><tbody>';
+  g.forEach(function (x) {
+    var lx = l.filter(function (v) { return (typeof chave === 'function' ? chave(v) : v[chave]) === x.nome; });
+    h += '<tr><td><b>' + esc(x.nome) + '</b></td>' +
+      (varios ? ms.map(function (m) { var q = lx.filter(function (v) { return dataDe(v).slice(0, 7) === m; }).length; return '<td class="n">' + (q || '<span class="sub">0</span>') + '</td>'; }).join('') : '') +
+      '<td class="n"><b>' + x.qtd + '</b></td><td class="n sub">' + pct(x.qtd, n) + '</td><td class="n">' + brl(x.valor) + '</td></tr>';
+  });
+  h += '<tr class="total"><td>Total</td>' + (varios ? ms.map(function (m) { return '<td class="n">' + l.filter(function (v) { return dataDe(v).slice(0, 7) === m; }).length + '</td>'; }).join('') : '') +
+    '<td class="n">' + n + '</td><td class="n">100%</td><td class="n">' + brl(soma(l)) + '</td></tr>';
+  return h + '</tbody></table></div></div>';
+}
+function textoResumo(l) {
+  var ms = mesesDe(l), t = [];
+  ms.forEach(function (m) {
+    var lm = l.filter(function (v) { return dataDe(v).slice(0, 7) === m; }), n = lm.length;
+    t.push('VENDAS ' + mesCurto(m).toUpperCase() + (est.mes || ms.length > 1 ? '' : ' (' + textoPeriodo() + ')') + ': ' + n + ' · ' + brl(soma(lm)));
+    t.push('');
+    agrupar(lm, 'unidade').forEach(function (x) { t.push(x.qtd + ' ' + x.nome + ' · ' + brl0(x.valor)); });
+    t.push('');
+    var cat = agrupar(lm, function (v) { return categoria(v.plano); });
+    cat.sort(function (a, b) { return ORDEM_CAT.indexOf(a.nome) - ORDEM_CAT.indexOf(b.nome); });
+    cat.forEach(function (x) { t.push(x.nome + ': ' + x.qtd + ' (' + pct(x.qtd, n) + ') · ' + brl0(x.valor)); });
+    t.push('');
+    var vip = lm.filter(function (v) { return categoria(v.plano).indexOf('VIP') > 0; }).length;
+    t.push('Plano VIP: ' + pct(vip, n) + ' (' + vip + ')');
+    t.push('Plano FIT: ' + pct(n - vip, n) + ' (' + (n - vip) + ')');
+    t.push('');
+  });
+  return t.join('\n').trim();
+}
+function brl0(v) { return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); }
+function relatorio() {
+  var l = filtrar(), n = l.length, tot = soma(l);
+  if (!n) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
+  var uni = agrupar(l, 'unidade'), cat = agrupar(l, function (v) { return categoria(v.plano); });
+  var forma = agrupar(l, 'forma'), vend = agrupar(l, 'operador');
+  var vip = l.filter(function (v) { return categoria(v.plano).indexOf('VIP') > 0; }).length, fit = n - vip;
+  var menos = uni[uni.length - 1], per = textoPeriodo();
+  function rot(t, cor) { return '<div class="rot"><i class="' + (cor || '') + '"></i>' + t + '</div>'; }
+  var h = '<div class="rel">';
+  // topo: total + FIT × VIP
+  h += '<div class="pn hero"><div>' + rot('Vendas · ' + esc(per)) +
+    '<div class="duo"><div><div class="big">' + int(n) + '<span>vendas</span></div></div><div><div class="big ouro">' + brl0(tot) + '</div><div class="sub2">faturamento · ticket médio ' + brl(tot / n) + '</div></div></div></div>' +
+    '<div class="split">' + rot('FIT × VIP') +
+    '<div class="fv"><div><b>' + pct(fit, n) + '</b><small>FIT · ' + fit + '</small></div><div class="vipc"><b>' + pct(vip, n) + '</b><small>VIP · ' + vip + '</small></div></div>' +
+    '<div class="trilho"><s style="width:' + (100 * fit / n) + '%"></s></div></div></div>';
+  // três destaques
+  h += '<div class="tres">' +
+    '<div class="pn verde">' + rot('Mais vendeu', 'verde') + '<div class="nome">' + esc(uni[0].nome) + '</div><div class="sub2"><b>' + uni[0].qtd + '</b> vendas · <b>' + brl0(uni[0].valor) + '</b> · ' + pct(uni[0].qtd, n) + '</div></div>' +
+    '<div class="pn vermelho">' + rot('Menos vendeu', 'vermelho') + '<div class="nome">' + esc(menos.nome) + '</div><div class="sub2"><b>' + menos.qtd + '</b> vendas · <b>' + brl0(menos.valor) + '</b> · ' + pct(menos.qtd, n) + '</div></div>' +
+    '<div class="pn">' + rot('Plano mais vendido') + '<div class="nome">' + esc(cat[0].nome) + '</div><div class="sub2"><b>' + cat[0].qtd + '</b> vendas · <b>' + brl0(cat[0].valor) + '</b> · ' + pct(cat[0].qtd, n) + '</div></div></div>';
+  // unidades em chips, da que mais vendeu para a que menos vendeu
+  h += '<div class="pn">' + rot('Unidades · ' + uni.length + ' com venda') + '<div class="chips">' +
+    uni.map(function (x, i) {
+      var c = i < 3 ? 'top' : i >= uni.length - 3 && uni.length > 6 ? 'baixo' : '';
+      return '<div class="chip ' + c + '"><span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + brl0(x.valor) + '<br>' + pct(x.qtd, n) + '</em></div>';
+    }).join('') + '</div></div>';
+  // planos
+  cat.sort(function (a, b) { return b.qtd - a.qtd; });
+  h += '<div class="pn">' + rot('Planos') + '<div class="planos">' +
+    cat.map(function (x) {
+      return '<div class="plano ' + (x.nome.indexOf('VIP') > 0 ? 'vip' : '') + '"><span>' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + brl0(x.valor) + '<br>' + pct(x.qtd, n) + '</em></div>';
+    }).join('') + '</div></div>';
+  // rodapé
+  h += '<div class="rodape"><span class="pill">Destaques</span>Pagamento mais usado: <b>' + esc(forma[0].nome) + '</b> (' + pct(forma[0].qtd, n) + ')' +
+    '<span class="sep">·</span>Vendedor destaque: <b>' + esc(vend[0].nome) + '</b> (' + vend[0].qtd + ' vendas)</div>';
+  // aspectos principais (por último)
+  var p = periodo(), dur = Math.round((new Date(p[1] + 'T12:00:00Z') - new Date(p[0] + 'T12:00:00Z')) / 864e5) + 1;
+  var pa = [somaDias(p[0], -dur), somaDias(p[0], -1)], temAnt = pa[1] >= R.desde, la = temAnt ? filtrar(false, pa) : [];
+  h += '<div class="pn">' + rot('Aspectos principais para direcionar a equipe') +
+    insights(l, la, uni, agrupar(l, 'plano'), agrupar(l, function (v) { return familia(v.plano); }), forma, vend, temAnt, pa) + '</div>';
+  return h + '</div>';
+}
+
 function variacao(a, b) {
   if (!b) return a ? '<span class="var sobe">novo</span>' : '';
   var d = Math.round(100 * (a - b) / b);
   return '<span class="var ' + (d >= 0 ? 'sobe' : 'desce') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%</span>';
-}
-function relatorio() {
-  var p = periodo(), l = filtrar(), tot = soma(l), n = l.length;
-  // período anterior do mesmo tamanho (para comparar)
-  var dur = Math.round((new Date(p[1] + 'T12:00:00Z') - new Date(p[0] + 'T12:00:00Z')) / 864e5) + 1;
-  var pa = [somaDias(p[0], -dur), somaDias(p[0], -1)];
-  var temAnterior = pa[1] >= R.desde, la = temAnterior ? filtrar(false, pa) : [];
-  // mês corrente pela metade: compara com o mesmo pedaço do mês anterior
-  if (est.mes && est.mes === hojeISO().slice(0, 7)) {
-    var h = hojeISO(), ini = somaDias(p[0], -1).slice(0, 7) + '-01', fimA = ini.slice(0, 8) + h.slice(8, 10);
-    pa = [ini, fimA < somaDias(p[0], -1) ? fimA : somaDias(p[0], -1)]; temAnterior = pa[1] >= R.desde; la = temAnterior ? filtrar(false, pa) : [];
-  }
-  var uni = agrupar(l, 'unidade'), plan = agrupar(l, 'plano'), fam = agrupar(l, function (v) { return familia(v.plano); });
-  var forma = agrupar(l, 'forma'), vend = agrupar(l, 'operador');
-  var h = '<div class="kpis">' +
-    '<div class="k"><small>Vendas</small><b>' + int(n) + '</b><p>' + esc(textoPeriodo()) + (temAnterior ? ' · ' + variacao(n, la.length) + ' vs ' + dataBR(pa[0]).slice(0, 5) + '–' + dataBR(pa[1]).slice(0, 5) : '') + '</p></div>' +
-    '<div class="k verde"><small>Faturamento</small><b>' + brl(tot) + '</b><p>' + (temAnterior ? variacao(tot, soma(la)) + ' vs período anterior (' + brl(soma(la)) + ')' : 'sem período anterior para comparar') + '</p></div>' +
-    '<div class="k azul"><small>Ticket médio</small><b>' + brl(n ? tot / n : 0) + '</b><p>' + (temAnterior && la.length ? 'antes: ' + brl(soma(la) / la.length) : '&nbsp;') + '</p></div>' +
-    '<div class="k cinza"><small>Unidades com venda</small><b>' + int(uni.length) + '</b><p>' + int(vend.length) + ' vendedores · ' + int(plan.length) + ' planos</p></div></div>';
-
-  h += '<div class="c"><h2>Aspectos principais para direcionar a equipe</h2>' + insights(l, la, uni, plan, fam, forma, vend, temAnterior, pa) + '</div>';
-  h += '<div class="grade">';
-  h += '<div class="c"><h2>Unidades mais vendidas</h2>' + ranking(uni, n) + '</div>';
-  h += '<div class="c"><h2>Planos mais vendidos</h2>' + ranking(plan, n, 0, 'azul', 15) +
-    '<h2 style="margin-top:14px">Por família de plano</h2>' + ranking(fam, n, 0, 'azul') + '</div>';
-  h += '<div class="c"><h2>Formas de pagamento</h2>' + ranking(forma, n) + '<p class="sub" style="margin-top:6px">Forma lida dos recebimentos pagos da venda no EVO. Boleto vale só o 1º boleto (regra da comissão).</p></div>';
-  h += '<div class="c"><h2>Vendedores</h2>' + ranking(vend, n, 0, 'azul') + '</div>';
-  h += '</div>';
-  h += '<div class="c"><h2>Vendas por dia</h2>' + porDia(l, p) + '</div>';
-  h += '<div class="grade"><div class="c"><h2>Dia da semana</h2>' + ranking(agrupar(l, function (v) { return SEMANA[new Date(dataDe(v) + 'T12:00:00Z').getUTCDay()]; }), n, 0, 'azul') + '</div>';
-  h += '<div class="c"><h2>Unidade × forma de pagamento</h2>' + cruzado(l, uni, forma) + '</div></div>';
-  return h;
-}
-function porDia(l, p) {
-  var de = p[0] < R.desde ? R.desde : p[0], ate = p[1] > hojeISO() ? hojeISO() : p[1], dias = [], d = de, m = {};
-  l.forEach(function (v) { var k = dataDe(v); m[k] = (m[k] || 0) + 1; });
-  while (d <= ate && dias.length < 120) { dias.push(d); d = somaDias(d, 1); }
-  if (!dias.length) return '<p class="vazio">Sem dias no período.</p>';
-  var max = Math.max.apply(null, dias.map(function (x) { return m[x] || 0; }).concat([1]));
-  return '<div class="dias">' + dias.map(function (x) {
-    var q = m[x] || 0, dom = new Date(x + 'T12:00:00Z').getUTCDay() === 0;
-    return '<div class="d' + (dom ? ' dom' : '') + '" title="' + dataBR(x) + ': ' + q + ' vendas"><b>' + (q || '') + '</b><i style="height:' + (100 * q / max) + '%"></i><span>' + x.slice(8, 10) + '</span></div>';
-  }).join('') + '</div><p class="sub">Barras cinza = domingos.</p>';
-}
-function cruzado(l, uni, forma) {
-  var fs = forma.slice(0, 5).map(function (f) { return f.nome; });
-  if (!fs.length) return '<p class="vazio">Sem vendas.</p>';
-  var h = '<div class="tabela"><table><thead><tr><th>Unidade</th>' + fs.map(function (f) { return '<th class="n">' + esc(f) + '</th>'; }).join('') + '<th class="n">Total</th></tr></thead><tbody>';
-  uni.forEach(function (u) {
-    var lu = l.filter(function (v) { return v.unidade === u.nome; });
-    h += '<tr><td class="uni">' + esc(u.nome) + '</td>' + fs.map(function (f) { var q = lu.filter(function (v) { return v.forma === f; }).length; return '<td class="n">' + (q ? q + ' <span class="sub">' + pct(q, lu.length) + '</span>' : '<span class="sub">—</span>') + '</td>'; }).join('') + '<td class="n">' + lu.length + '</td></tr>';
-  });
-  return h + '</tbody></table></div>';
 }
 function insights(l, la, uni, plan, fam, forma, vend, temAnterior, pa) {
   var n = l.length, tot = soma(l), out = [];
@@ -306,7 +382,7 @@ function insights(l, la, uni, plan, fam, forma, vend, temAnterior, pa) {
     '<span>Por família: ' + fam.map(function (x) { return esc(x.nome) + ' ' + pct(x.qtd, n) + ' (ticket ' + brl(x.valor / x.qtd) + ')'; }).join(' · ') + '.</span>');
   // forma de pagamento
   add('info', '<b>Forma de pagamento mais usada:</b> ' + esc(forma[0].nome) + ' (' + pct(forma[0].qtd, n) + '). <span>' + forma.slice(1, 4).map(function (x) { return esc(x.nome) + ' ' + pct(x.qtd, n); }).join(' · ') + '</span>');
-  var bol = l.filter(function (v) { return /boleto/i.test(v.forma) || /boleto/i.test(v.plano); }).length;
+  var bol = l.filter(function (v) { return /boleto/i.test(v.forma); }).length;
   if (bol) add('', '<b>' + pct(bol, n) + ' das vendas são no boleto</b> (' + bol + '). <span>No boleto só o 1º boleto pago conta; acompanhar os próximos vencimentos evita perda.</span>');
   // vendedores
   if (vend.length > 1) {
@@ -322,6 +398,7 @@ function insights(l, la, uni, plan, fam, forma, vend, temAnterior, pa) {
   if (opo) add('alerta', '<b>' + opo + ' venda(s) ainda com código de oportunidade</b> (cliente não virou aluno no EVO). <span>Conferir o cadastro: filtre na Lista e veja a etiqueta "oportunidade".</span>');
   return out.join('');
 }
+
 
 // ------------------------------------------------------------ geral
 function desenhar() {
@@ -361,7 +438,7 @@ document.getElementById('conteudo').addEventListener('click', function (e) {
 });
 aplicarRapido('tudo');
 desenhar();
-setInterval(function () { window.UFIT_LER_MESMA().then(function (r) { R = window.REL = r; desenhar(); }).catch(function () {}); }, 5 * 60000);
+setInterval(function () { window.UFIT_LER_MESMA().then(function (r) { R = window.REL = limpar(r); desenhar(); }).catch(function () {}); }, 5 * 60000);
 </script>
 </body>
 </html>
