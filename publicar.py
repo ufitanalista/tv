@@ -24,7 +24,9 @@ LISTAS = ['operadores.csv', 'tabulacoes.csv', 'ajustes_vendas.csv', 'vendas_ganh
 ESTADO = ['vendas_mes.json', 'convenios.json', 'govoice_token.json']
 PAGINAS_TV = {'tv1.html': ('dados.enc', 'DADOS'), 'tv2.html': ('dados.enc', 'DADOS'),
               'tv-unidades.html': ('dados.enc', 'DADOS'), 'convenios.html': ('conv.enc', 'CONV')}
-SO_ONLINE = ('cripto.js', 'index.html', 'gestao.html', 'vendas.html', 'gestor.html')  # páginas que só existem na versão online (não vêm do dashboard-tv)
+SO_ONLINE = ('cripto.js', 'index.html', 'gestao.html', 'vendas.html', 'gestor.html', 'balcao-links.enc')  # páginas que só existem na versão online (não vêm do dashboard-tv)
+MESCLAR_LINKS = 'const DADOS = window.BALCAO;\n// links do Balcão lidos do EVO a pedido (balcao-links.enc): valem por cima dos que vieram do PC\nif (window.BALCAO_LINKS && window.BALCAO_LINKS.paginas) DADOS.unidades.forEach(u => {\n  const p = window.BALCAO_LINKS.paginas[String(u.idBranch)];\n  if (p) u.paginas = Object.assign({}, u.paginas || {}, p);\n});\n'
+
 COPIAR = ['tv.css', 'nosleep.min.js', 'logo_ufit.png',
           # sons da TV 2 (ranking gamificado, 16/11/2026)
           'som-venda.mp3', 'som-ultrapassagem.m4a', 'som-lider.m4a', 'som-m1.m4a', 'som-m2.m4a', 'som-m3.m4a', 'som-super-meta.mp3']
@@ -95,8 +97,11 @@ def montar_site(k):
         p = os.path.join(t, 'balcao.json')
         gravar(p, json.dumps(json.loads(m.group(1)), ensure_ascii=False))
         cripto(k['tv'], 'cifrar', p, os.path.join(site, 'balcao.enc'))
-    h = h.replace(m.group(0), '\n<script src="cripto.js" data-arquivo="balcao.enc" data-var="BALCAO"></script>\n'
-                              '<script type="text/plain" class="app">\nconst DADOS = window.BALCAO;\n')
+    # balcao-links.enc: links das páginas CALLCENTER lidos do EVO a pedido (Claude, pelo Chrome do gestor),
+    # valem por cima dos links que vêm do PC
+    h = h.replace(m.group(0), '\n<script src="cripto.js" data-arquivo="balcao.enc" data-var="BALCAO" '
+                              'data-extra="balcao-links.enc" data-extra-var="BALCAO_LINKS"></script>\n'
+                              '<script type="text/plain" class="app">\n' + MESCLAR_LINKS)
     gravar(os.path.join(site, 'balcao.html'), h)
     gravar(os.path.join(site, '.nojekyll'), '')
     montar_fichas(k)

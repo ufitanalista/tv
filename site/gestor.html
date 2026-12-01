@@ -91,7 +91,14 @@ function carregarTV() {
   if (!k) { faltaTV = true; return Promise.resolve(); }
   return Promise.all([
     window.UFIT_LER_COM('dados.enc', k).then(function (d) { D = d; }),
-    window.UFIT_LER_COM('balcao.enc', k).then(function (b) { B = b; }).catch(function () {})
+    window.UFIT_LER_COM('balcao.enc', k).then(function (b) {
+      B = b;
+      // links lidos do EVO a pedido (balcao-links.enc) valem por cima, como no Balcão
+      return window.UFIT_LER_COM('balcao-links.enc', k).then(function (l) {
+        B.links = l;
+        (B.unidades || []).forEach(function (u) { var p = (l.paginas || {})[String(u.idBranch)]; if (p) u.paginas = Object.assign({}, u.paginas || {}, p); });
+      }, function () {});
+    }).catch(function () {})
   ]).catch(function () { faltaTV = true; });
 }
 
@@ -242,7 +249,7 @@ function telaBalcao() {
   var faltam = 0; (B.unidades || []).forEach(function (u) { ops.forEach(function (o) { if (!(u.paginas && u.paginas[o.chave])) faltam++; }); });
   return '<div class="c rolar"><h2>Página de vendas de cada vendedor em cada unidade</h2><input class="busca" id="buscaBalcao" placeholder="Buscar unidade" value="' + esc(buscaBalcao) + '">' +
     '<table><thead>' + cab + '</thead><tbody>' + linhas + '</tbody></table>' +
-    '<p class="legenda">' + (faltam ? faltam + ' combinações sem link. ' : '') + 'São as páginas "CALLCENTER" de cada unidade no EVO, as mesmas que o Balcão usa. Balcão gerado em ' + dataHora(B.geradoEm) + '.</p></div>';
+    '<p class="legenda">' + (faltam ? faltam + ' combinações sem link. ' : '') + 'São as páginas "CALLCENTER" de cada unidade no EVO, as mesmas que o Balcão usa. ' + (B.links ? 'Links conferidos no EVO em ' + dataHora(B.links.geradoEm) + '.' : 'Balcão gerado em ' + dataHora(B.geradoEm) + '.') + '</p></div>';
 }
 
 function avisoTV(o) {

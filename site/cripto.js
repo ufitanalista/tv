@@ -131,7 +131,14 @@
     if (!k && !SAL) { irParaEntrada(); return; }
     if (!window.crypto || !crypto.subtle) { aviso('Este navegador não abre os dados protegidos. Use outro navegador ou atualize a TV.'); return; }
     if (!k) { pedirSenha(''); return; }
-    ler(ARQUIVO).then(function (d) { window[VAR] = d; rodarApp(); if (SAL) botaoEsquecer(); })
+    ler(ARQUIVO).then(function (d) {
+      window[VAR] = d;
+      // data-extra="arquivo.enc" data-extra-var="NOME": segundo arquivo com a mesma chave (ex.: links do Balcão
+      // atualizados pelo Claude a pedido). Se não existir ou não abrir, a página roda sem ele.
+      var EXTRA = eu.getAttribute('data-extra');
+      if (!EXTRA) return d;
+      return ler(EXTRA).then(function (x) { window[eu.getAttribute('data-extra-var') || 'EXTRA'] = x; }, function () {}).then(function () { return d; });
+    }).then(function () { rodarApp(); if (SAL) botaoEsquecer(); })
       .catch(function (e) {
         if (/OperationError/.test(e && e.name)) {
           if (SAL) { esquecer(); pedirSenha('A senha mudou. Digite a senha nova.'); return; }
