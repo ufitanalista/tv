@@ -199,8 +199,13 @@ def conferir(get, guarda, vendas, agora=None):
             continue  # a outra já aparece como apagada/refeita
         itens.append(_item(b, 'duplicada', f"Possível duplicada da venda {a['id']} (mesmo cliente, valor e horário)"))
     itens.sort(key=lambda i: (i['operador'], i['quando']))
+    apontadas = {str(i['id']) for i in itens}
+    # as que bateram com o EVO também vão (pedido de 01/12/2026: ver a lista conferida, não só as divergências)
+    ok = sorted((_item(v, 'ok', 'Paga no EVO') for k, v in por_id.items()
+                 if k in c['vendas'] and k not in apontadas and not c['vendas'][k].get('r')),
+                key=lambda i: i['quando'], reverse=True)
     return {'em': datetime.now().astimezone().isoformat(timespec='seconds'), 'dias': DIAS, 'desde': desde.isoformat(),
-            'conferidas': sum(1 for k in ids if k in c['vendas']), 'total': len(ids), 'itens': itens}
+            'conferidas': sum(1 for k in ids if k in c['vendas']), 'total': len(ids), 'itens': itens, 'ok': ok}
 
 
 def _item(v, tipo, motivo):
