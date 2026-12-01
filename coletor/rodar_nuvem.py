@@ -93,13 +93,11 @@ def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None):
                 c = comissao_ops.minha_comissao(dp, nome, hoje, dados['atualizadoEm'])
                 mes = c['periodos'][0]
                 g['vendas'][nome] = {'hoje': c['hoje'], 'mes': {k: mes.get(k) for k in ('vendas', 'comissao', 'diasTrabalhados', 'diasNaFaixa', 'projecao')}}
-        # Painel do Gestor: vendas pagas do mês conferidas de novo no EVO (só aponta; não tira do ranking)
+        # Painel do Gestor: vendas pagas dos últimos 7 dias conferidas de novo no EVO (só aponta; não tira do ranking)
         if dp and cred_evo:
             try:
-                mes = hoje.strftime('%Y-%m')
                 gn = coletor_core.ganhas()  # dadas como pagas à mão (vendas_ganhas.csv): não são divergência
-                pagas = [v for v in dp.get('historicoVendas') or []
-                         if (v.get('quando') or '')[:7] == mes and v['id'] not in gn]
+                pagas = [v for v in dp.get('historicoVendas') or [] if v['id'] not in gn]  # conferencia usa só os últimos 7 dias
                 get = lambda caminho: coletor_core.http_json(cred_evo['baseUrl'] + caminho, cred_evo['headers'])
                 g['conferencia'] = conferencia.conferir(get, guarda, pagas)
                 print('conferência ok —', g['conferencia']['conferidas'], 'de', g['conferencia']['total'], 'conferidas,',
