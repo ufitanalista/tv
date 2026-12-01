@@ -95,7 +95,24 @@ def conferir(get, guarda, vendas, agora=None):
             if x['r'][0] == 'semRecebimento' and not v.get('valor'):
                 continue  # venda a R$ 0 (permuta, cortesia): não tem mesmo o que receber
             itens.append(_item(v, x['r'][0], x['r'][1]))
+    # Venda apagada e refeita: o cliente tem outra venda paga que está certa no EVO. Diz qual é, para ficar claro
+    # que o cliente está ok e que o problema é a venda antiga ainda contar no ranking (conta em dobro).
+    apagadas = {str(i['id']) for i in itens if i['tipo'] == 'apagada'}
+    com_problema = {str(i['id']) for i in itens}
+    for i in itens:
+        if i['tipo'] != 'apagada':
+            continue
+        nome = (i['cliente'] or '').strip().lower()
+        outras = [v for v in vendas if nome and str(v['id']) not in com_problema
+                  and (v.get('cliente') or '').strip().lower() == nome]
+        if outras:
+            o = max(outras, key=lambda v: v.get('quando') or '')
+            i['motivo'] = (f"Apagada no EVO e refeita na venda {o['id']} ({(o.get('quando') or '')[8:10]}/{(o.get('quando') or '')[5:7]}, "
+                           f"que está certa). O cliente está ok; esta venda antiga ainda conta no ranking, em dobro")
+            i['refeitaEm'] = o['id']
     for b, a in duplicadas(vendas):
+        if str(a['id']) in apagadas or str(b['id']) in apagadas:
+            continue  # a outra já foi apagada no EVO: aparece como apagada, não como duplicada
         itens.append(_item(b, 'duplicada', f"Possível duplicada da venda {a['id']} (mesmo cliente, valor e horário)"))
     itens.sort(key=lambda i: (i['operador'], i['quando']))
     return {'em': datetime.now().astimezone().isoformat(timespec='seconds'),
