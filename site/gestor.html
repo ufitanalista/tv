@@ -194,7 +194,7 @@ function telaResumo() {
     heroiCard('Vendas hoje', tot.vh, brl(tot.fh) + ' · ontem ' + ontem[0] + ' ' + variacao(tot.vh, ontem[0]), 'amarelo') +
     heroiCard('Conversão hoje', pct(tot.vh, tot.at), int(tot.at) + ' ligações atendidas · ' + logados + ' no discador agora', 'azul') +
     heroiCard('Mês', int(tot.vm) + ' vendas', brl(tot.fm) + ' · ticket ' + brl(tot.vm ? tot.fm / tot.vm : 0), 'verde') +
-    heroiCard('Links sem pagamento', tot.ag + tot.ve, '<b class="at">' + tot.ag + ' aguardando</b> · <b class="no">' + tot.ve + ' vencidos</b> (3 dias)', tot.ve ? 'vermelho' : 'cinza', 'links') +
+    heroiCard('Links sem pagamento', tot.ag + tot.ve, '<b class="at">' + tot.ag + ' aguardando</b> · <b class="no">' + tot.ve + ' vencidos</b> (4 dias)', tot.ve ? 'vermelho' : 'cinza', 'links') +
     heroiCard('Conferência EVO', nconf ? nconf + ' para ver' : 'tudo certo', (conf.conferidas || 0) + ' vendas de 7 dias conferidas', nconf ? 'vermelho' : 'verde', 'conferencia') +
     '</div>';
 
@@ -343,7 +343,7 @@ function telaLinks() {
     return '<tr><td>' + dataHora(v.venda || v.quando) + '</td><td class="nome">' + esc(v.operador) + '</td><td>' + esc(v.cliente) + '</td><td>' + esc(v.plano) + '</td><td>' + esc(v.unidade) +
       '</td><td class="n">' + brl(v.valor) + '</td><td>' + (v.vencida ? '<span class="tag no">Vencido</span>' : '<span class="tag at">Aguardando</span>') + '</td><td class="n">' + esc(v.id) + '</td></tr>';
   }).join('') || '<tr><td colspan="8" class="vazio">Nenhum link nessa situação.</td></tr>';
-  return '<div class="c rolar"><h2>Links enviados sem pagamento, por vendedor (lançados nos últimos 3 dias)</h2><table><thead><tr><th>Vendedor</th><th class="n">Enviados</th><th class="n">Aguardando</th><th class="n">Vencidos</th><th class="n">Valor</th></tr></thead><tbody>' + porOp + '</tbody></table>' +
+  return '<div class="c rolar"><h2>Links enviados sem pagamento, por vendedor (lançados nos últimos 4 dias)</h2><table><thead><tr><th>Vendedor</th><th class="n">Enviados</th><th class="n">Aguardando</th><th class="n">Vencidos</th><th class="n">Valor</th></tr></thead><tbody>' + porOp + '</tbody></table>' +
     '<p class="legenda">Venda lançada no EVO e ainda sem pagamento. Vencido = a cobrança passou do vencimento sem pagar. Quando o cliente paga, a venda sai daqui e entra nas vendas.</p></div>' +
     '<div class="c rolar"><h2>Lista</h2><div class="filtro">' + ['todos', 'aguardando', 'vencidos'].map(function (f) {
       return '<button data-flinks="' + f + '" aria-pressed="' + (filtroLinks === f) + '">' + { todos: 'Todos', aguardando: 'Aguardando', vencidos: 'Vencidos' }[f] + '</button>';
