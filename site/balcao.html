@@ -385,9 +385,14 @@ dialog.com .caixa-com { padding: 22px 24px 24px; display: flex; flex-direction: 
 </section>
 <div id="toast" class="toast" role="status" hidden></div>
 
-<script src="cripto.js" data-arquivo="balcao.enc" data-var="BALCAO"></script>
+<script src="cripto.js" data-arquivo="balcao.enc" data-var="BALCAO" data-extra="balcao-links.enc" data-extra-var="BALCAO_LINKS"></script>
 <script type="text/plain" class="app">
 const DADOS = window.BALCAO;
+// links do Balcão lidos do EVO a pedido (balcao-links.enc): valem por cima dos que vieram do PC
+if (window.BALCAO_LINKS && window.BALCAO_LINKS.paginas) DADOS.unidades.forEach(u => {
+  const p = window.BALCAO_LINKS.paginas[String(u.idBranch)];
+  if (p) u.paginas = Object.assign({}, u.paginas || {}, p);
+});
 const DIAS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"];
 const CAT = { PADRAO: "Padrão", PREMIUM: "Premium", CT: "CT", PREVENDA: "Pré-venda" };
 const PLANO = Object.fromEntries(DADOS.planos.map(p => [p.chave, p]));
