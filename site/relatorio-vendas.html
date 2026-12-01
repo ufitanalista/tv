@@ -80,6 +80,7 @@ details.c summary{font-weight:600}
 .rel .rot i{width:7px;height:7px;border-radius:50%;background:var(--ouro);box-shadow:0 0 8px var(--ouro)}
 .rel .rot i.verde{background:#3ddc84;box-shadow:0 0 8px #3ddc84}.rel .rot i.vermelho{background:#ff6b6b;box-shadow:0 0 8px #ff6b6b}
 .rel .hero{display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}@media(max-width:900px){.rel .hero{grid-template-columns:1fr}}
+.rel .duo{display:flex;gap:48px;align-items:flex-end;flex-wrap:wrap}.rel .big.ouro{color:var(--ouro);font-size:52px}
 .rel .big{font-size:68px;font-weight:800;line-height:1;color:#fff;letter-spacing:-1px}.rel .big span{font-size:22px;font-weight:600;color:var(--texto3);margin-left:10px;letter-spacing:0}
 .rel .sub2{font:13.5px var(--mono);color:var(--texto3);margin-top:8px}.rel .sub2 b{color:var(--texto);font-weight:700}
 .rel .split{border-left:1px solid #3a3420;padding-left:28px}
@@ -90,13 +91,13 @@ details.c summary{font-weight:600}
 .rel .tres .pn{margin-bottom:14px}.rel .pn.verde{border-color:#2c5a3c;box-shadow:0 0 24px -12px #3ddc8450 inset}.rel .pn.vermelho{border-color:#5a2c2c;box-shadow:0 0 24px -12px #ff6b6b50 inset}
 .rel .nome{font-size:30px;font-weight:800;color:#fff;line-height:1.15}
 .rel .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px}
-.rel .chip{display:grid;grid-template-columns:24px 1fr auto 52px;gap:10px;align-items:center;background:#1c1b17;border:1px solid #2f2c22;border-radius:9px;padding:8px 12px;font-size:15px}
+.rel .chip{display:grid;grid-template-columns:24px 1fr auto 84px;gap:10px;align-items:center;background:#1c1b17;border:1px solid #2f2c22;border-radius:9px;padding:8px 12px;font-size:15px}
 .rel .chip .pos{font:12px var(--mono);color:var(--texto3);text-align:right}.rel .chip .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rel .chip b{font-size:17px;color:#fff;font-variant-numeric:tabular-nums}.rel .chip em{font:normal 12px var(--mono);color:var(--texto3);text-align:right}
 .rel .chip.top{border-color:#7a5f12;background:#221d10}.rel .chip.top .pos{color:var(--ouro)}
 .rel .chip.baixo{border-color:#4a2626}.rel .chip.baixo .pos{color:#ff6b6b}
 .rel .planos{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px}
-.rel .plano{display:grid;grid-template-columns:1fr auto 56px;gap:10px;align-items:baseline;background:#1c1b17;border:1px solid #3a3420;border-left:3px solid var(--ouro);border-radius:9px;padding:10px 14px}
+.rel .plano{display:grid;grid-template-columns:1fr auto 92px;gap:10px;align-items:center;background:#1c1b17;border:1px solid #3a3420;border-left:3px solid var(--ouro);border-radius:9px;padding:10px 14px}
 .rel .plano.vip{border-color:#1f3a45;border-left-color:var(--ciano)}.rel .plano span{font-weight:700;font-size:15.5px}
 .rel .plano b{font-size:24px;color:#fff;font-variant-numeric:tabular-nums}.rel .plano em{font:normal 12.5px var(--mono);color:var(--texto3);text-align:right}
 .rel .rodape{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#141310;border:1px solid #2f2c22;border-radius:12px;padding:11px 16px;margin-bottom:14px;font-size:15px;color:var(--texto2)}
@@ -283,11 +284,11 @@ function textoResumo(l) {
     var lm = l.filter(function (v) { return dataDe(v).slice(0, 7) === m; }), n = lm.length;
     t.push('VENDAS ' + mesCurto(m).toUpperCase() + (est.mes || ms.length > 1 ? '' : ' (' + textoPeriodo() + ')') + ': ' + n + ' · ' + brl(soma(lm)));
     t.push('');
-    agrupar(lm, 'unidade').forEach(function (x) { t.push(x.qtd + ' ' + x.nome); });
+    agrupar(lm, 'unidade').forEach(function (x) { t.push(x.qtd + ' ' + x.nome + ' · ' + brl0(x.valor)); });
     t.push('');
     var cat = agrupar(lm, function (v) { return categoria(v.plano); });
     cat.sort(function (a, b) { return ORDEM_CAT.indexOf(a.nome) - ORDEM_CAT.indexOf(b.nome); });
-    cat.forEach(function (x) { t.push(x.nome + ': ' + x.qtd + ' (' + pct(x.qtd, n) + ')'); });
+    cat.forEach(function (x) { t.push(x.nome + ': ' + x.qtd + ' (' + pct(x.qtd, n) + ') · ' + brl0(x.valor)); });
     t.push('');
     var vip = lm.filter(function (v) { return categoria(v.plano).indexOf('VIP') > 0; }).length;
     t.push('Plano VIP: ' + pct(vip, n) + ' (' + vip + ')');
@@ -296,6 +297,7 @@ function textoResumo(l) {
   });
   return t.join('\n').trim();
 }
+function brl0(v) { return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); }
 function relatorio() {
   var l = filtrar(), n = l.length, tot = soma(l);
   if (!n) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
@@ -307,26 +309,26 @@ function relatorio() {
   var h = '<div class="rel">';
   // topo: total + FIT × VIP
   h += '<div class="pn hero"><div>' + rot('Vendas · ' + esc(per)) +
-    '<div class="big">' + int(n) + '<span>vendas</span></div><div class="sub2">' + brl(tot) + ' · ticket médio ' + brl(tot / n) + '</div></div>' +
+    '<div class="duo"><div><div class="big">' + int(n) + '<span>vendas</span></div></div><div><div class="big ouro">' + brl0(tot) + '</div><div class="sub2">faturamento · ticket médio ' + brl(tot / n) + '</div></div></div></div>' +
     '<div class="split">' + rot('FIT × VIP') +
     '<div class="fv"><div><b>' + pct(fit, n) + '</b><small>FIT · ' + fit + '</small></div><div class="vipc"><b>' + pct(vip, n) + '</b><small>VIP · ' + vip + '</small></div></div>' +
     '<div class="trilho"><s style="width:' + (100 * fit / n) + '%"></s></div></div></div>';
   // três destaques
   h += '<div class="tres">' +
-    '<div class="pn verde">' + rot('Mais vendeu', 'verde') + '<div class="nome">' + esc(uni[0].nome) + '</div><div class="sub2"><b>' + uni[0].qtd + '</b> vendas · ' + pct(uni[0].qtd, n) + '</div></div>' +
-    '<div class="pn vermelho">' + rot('Menos vendeu', 'vermelho') + '<div class="nome">' + esc(menos.nome) + '</div><div class="sub2"><b>' + menos.qtd + '</b> vendas · ' + pct(menos.qtd, n) + '</div></div>' +
-    '<div class="pn">' + rot('Plano mais vendido') + '<div class="nome">' + esc(cat[0].nome) + '</div><div class="sub2"><b>' + cat[0].qtd + '</b> vendas · ' + pct(cat[0].qtd, n) + '</div></div></div>';
+    '<div class="pn verde">' + rot('Mais vendeu', 'verde') + '<div class="nome">' + esc(uni[0].nome) + '</div><div class="sub2"><b>' + uni[0].qtd + '</b> vendas · <b>' + brl0(uni[0].valor) + '</b> · ' + pct(uni[0].qtd, n) + '</div></div>' +
+    '<div class="pn vermelho">' + rot('Menos vendeu', 'vermelho') + '<div class="nome">' + esc(menos.nome) + '</div><div class="sub2"><b>' + menos.qtd + '</b> vendas · <b>' + brl0(menos.valor) + '</b> · ' + pct(menos.qtd, n) + '</div></div>' +
+    '<div class="pn">' + rot('Plano mais vendido') + '<div class="nome">' + esc(cat[0].nome) + '</div><div class="sub2"><b>' + cat[0].qtd + '</b> vendas · <b>' + brl0(cat[0].valor) + '</b> · ' + pct(cat[0].qtd, n) + '</div></div></div>';
   // unidades em chips, da que mais vendeu para a que menos vendeu
   h += '<div class="pn">' + rot('Unidades · ' + uni.length + ' com venda') + '<div class="chips">' +
     uni.map(function (x, i) {
       var c = i < 3 ? 'top' : i >= uni.length - 3 && uni.length > 6 ? 'baixo' : '';
-      return '<div class="chip ' + c + '"><span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + pct(x.qtd, n) + '</em></div>';
+      return '<div class="chip ' + c + '"><span class="pos">' + (i + 1) + '</span><span class="nm">' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + brl0(x.valor) + '<br>' + pct(x.qtd, n) + '</em></div>';
     }).join('') + '</div></div>';
   // planos
   cat.sort(function (a, b) { return b.qtd - a.qtd; });
   h += '<div class="pn">' + rot('Planos') + '<div class="planos">' +
     cat.map(function (x) {
-      return '<div class="plano ' + (x.nome.indexOf('VIP') > 0 ? 'vip' : '') + '"><span>' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + pct(x.qtd, n) + '</em></div>';
+      return '<div class="plano ' + (x.nome.indexOf('VIP') > 0 ? 'vip' : '') + '"><span>' + esc(x.nome) + '</span><b>' + x.qtd + '</b><em>' + brl0(x.valor) + '<br>' + pct(x.qtd, n) + '</em></div>';
     }).join('') + '</div></div>';
   // rodapé
   h += '<div class="rodape"><span class="pill">Destaques</span>Pagamento mais usado: <b>' + esc(forma[0].nome) + '</b> (' + pct(forma[0].qtd, n) + ')' +
