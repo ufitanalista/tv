@@ -200,9 +200,10 @@ function agrupar(l, f) {
 
 function desenharRapido() {
   var h = hojeISO(), mesAtual = h.slice(0, 7), ms = meses();
-  var b = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', 'Últimos 7 dias']];
+  var soMes = est.aba === 'vendedores';
+  var b = soMes ? [] : [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', 'Últimos 7 dias']];
   ms.forEach(function (m) { b.push(['m:' + m, nomeMes(m).replace(/^./, function (c) { return c.toUpperCase(); }) + (m === mesAtual ? ' (atual)' : '')]); });
-  b.push(['tudo', 'Tudo desde ' + diaMes(R.desde)]);
+  if (!soMes) b.push(['tudo', 'Tudo desde ' + diaMes(R.desde)]);
   document.getElementById('rapido').innerHTML = b.map(function (x) { return '<button data-rapido="' + x[0] + '" aria-pressed="' + (est.rapido === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
 }
 function aplicarRapido(r) {
@@ -215,6 +216,9 @@ function aplicarRapido(r) {
 function opt(lista, sel, todos) { return '<option value="">' + todos + '</option>' + lista.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
 function desenharFiltros() {
   var p = periodo();
+  var f = document.getElementById('filtros');
+  f.style.display = est.aba === 'vendedores' ? 'none' : '';
+  if (est.aba === 'vendedores') return;
   document.getElementById('filtros').innerHTML =
     '<label>Mês<select id="fMes"><option value="">— período livre —</option>' + meses().map(function (m) { return '<option value="' + m + '"' + (m === est.mes ? ' selected' : '') + '>' + nomeMes(m) + '</option>'; }).join('') + '</select></label>' +
     '<label>De<input type="date" id="fDe" value="' + p[0] + '" min="' + R.desde + '"></label>' +
@@ -340,7 +344,7 @@ function diasDele(nome) {
 function vendedoresSec(l) {
   var vend = agrupar(l, 'operador');
   if (!vend.length) return '';
-  var h = '<div class="pn">' + rot('Vendedores · meta pelos dias trabalhados de cada um · mix FIT × VIP') + '<div class="vends">';
+  var h = '<div class="pn">' + rot('Vendedores · ' + (est.mes ? nomeMes(est.mes) : esc(textoPeriodo())) + ' · meta pelos dias trabalhados de cada um') + '<div class="vends">';
   vend.forEach(function (x) {
     var du = diasDele(x.nome), topo = FAIXAS_META[3][1] * du || 1;
     var lv = l.filter(function (v) { return v.operador === x.nome; });
@@ -365,7 +369,7 @@ function vendedoresSec(l) {
   return h + '</div></div>';
 }
 function vendedores() {
-  var l = filtrar();
+  var l = R.vendas.filter(function (v) { return dataDe(v).slice(0, 7) === est.mes; });
   if (!l.length) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
   return '<div class="rel">' + vendedoresSec(l) + '</div>';
 }
@@ -472,7 +476,9 @@ function desenhar() {
   document.getElementById('conteudo').innerHTML = est.aba === 'relatorio' ? relatorio() : est.aba === 'vendedores' ? vendedores() : lista();
   history.replaceState(null, '', '#aba=' + est.aba);
 }
-document.querySelector('.abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-aba]'); if (b) { est.aba = b.dataset.aba; desenhar(); } });
+document.querySelector('.abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-aba]'); if (b) { est.aba = b.dataset.aba; mesDosVendedores(); desenhar(); } });
+// aba Vendedores: filtra só por mês (a meta é do mês); sem mês escolhido, abre no mês atual
+function mesDosVendedores() { if (est.aba === 'vendedores' && !est.mes) { est.mes = hojeISO().slice(0, 7); est.de = est.ate = ''; est.rapido = 'm:' + est.mes; } }
 document.getElementById('rapido').addEventListener('click', function (e) { var b = e.target.closest('[data-rapido]'); if (b) { aplicarRapido(b.dataset.rapido); desenhar(); } });
 document.getElementById('filtros').addEventListener('change', function (e) {
   var id = e.target.id, v = e.target.value;
@@ -499,6 +505,7 @@ document.getElementById('conteudo').addEventListener('click', function (e) {
   if (e.target.id === 'baixar') baixarCSV();
 });
 aplicarRapido('tudo');
+mesDosVendedores();
 desenhar();
 setInterval(function () { window.UFIT_LER_MESMA().then(function (r) { R = window.REL = limpar(r); desenhar(); }).catch(function () {}); }, 5 * 60000);
 </script>
