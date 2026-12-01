@@ -378,14 +378,14 @@ function vendedoresSec(l) {
     '<div class="vresumo"><b>' + naMeta + '</b> de ' + linhas.length + ' na Meta 1 ou mais' +
     '<span class="leg"><i class="c-sem"></i>abaixo do mínimo<i class="c-min"></i>mínimo<i class="c-m1"></i>M1<i class="c-m2"></i>M2<i class="c-m3"></i>M3<i class="c-sm"></i>SM</span></div>';
   linhas.forEach(function (r, i) {
-    var x = r.x, topo = Math.max(FAIXAS_META[FAIXAS_META.length - 1][1], x.valor) * 1.02, cls = r.atual ? r.atual[2] : 'sem';
+    var x = r.x, topo = Math.max(FAIXAS_META[FAIXAS_META.length - 1][1], x.valor) * 1.06, cls = r.atual ? r.atual[2] : 'sem';
     var unis = agrupar(r.lv, 'unidade');
     h += '<div class="vl ' + cls + '">' +
       '<div class="vl-pos">' + (i + 1) + '</div>' +
       '<div class="vl-nome"><b>' + esc(x.nome) + '</b><small>' + x.qtd + ' vendas · ' + r.du + ' dias · <a class="ver-uni" data-uni="' + i + '">unidades</a></small></div>' +
       '<div class="vl-qtd"><b>' + brlK(x.valor) + '</b><small>' + brl0(x.valor) + '</small></div>' +
       '<div class="vl-meta"><div class="meta-barra"><s style="width:' + Math.min(100, 100 * x.valor / topo) + '%"></s>' +
-      FAIXAS_META.map(function (f) { return '<i style="left:' + (100 * f[1] / topo) + '%" class="' + (x.valor >= f[1] ? 'ok' : '') + '"><span>' + f[0] + ' ' + brlK(f[1]) + '</span></i>'; }).join('') +
+      FAIXAS_META.map(function (f) { return '<i style="left:' + (100 * f[1] / topo) + '%" class="' + (x.valor >= f[1] ? 'ok' : '') + '"><span>' + f[0] + ' ' + Math.round(f[1] / 1000) + 'k</span></i>'; }).join('') +
       (r.proj ? '<b class="proj" style="left:' + Math.min(100, 100 * r.proj / topo) + '%" title="no ritmo atual"></b>' : '') + '</div></div>' +
       '<div class="vl-status"><span class="selo ' + cls + '">' + (r.atual ? r.atual[0] : 'Abaixo do mín.') + '</span><small>' +
       (r.prox ? 'faltam <b>' + brl0(r.prox[1] - x.valor) + '</b> p/ ' + r.prox[0] : 'Super Meta!') +
@@ -398,8 +398,10 @@ function vendedoresSec(l) {
     'Faturamento = mesma base da comissão (vendas pagas, pela data do pagamento).' + (mesAtual ? ' Ritmo = faturamento por dia útil até hoje × dias úteis do mês (seg a sáb); o tracinho branco na barra mostra onde chega.' : '') + '</p></div>';
 }
 function brlK(v) { return v >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: v >= 100000 ? 0 : 1 }) + ' mil' : brl0(v); }
+// só os consultores do call center (pedido de 01/12/2026)
+var CONSULTORES = ['Marcus', 'Matheus', 'Natalia', 'Felipe', 'Renato'];
 function vendedores() {
-  var l = R.vendas.filter(function (v) { return dataDe(v).slice(0, 7) === est.mes; });
+  var l = R.vendas.filter(function (v) { return dataDe(v).slice(0, 7) === est.mes && CONSULTORES.indexOf(String(v.operador || '').split(' ')[0]) >= 0; });
   if (!l.length) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
   return '<div class="rel">' + vendedoresSec(l) + '</div>';
 }
