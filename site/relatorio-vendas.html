@@ -46,7 +46,7 @@ tr.total td{font-weight:700;border-top:2px solid var(--linha)}
 a{color:var(--amarelo)}
 .acoes{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 .acoes button{background:var(--cartao2);color:var(--texto);border:1px solid var(--linha);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;align-items:start}
 @media(max-width:900px){.grade{grid-template-columns:1fr}}
 .rank{display:grid;grid-template-columns:26px minmax(80px,1.1fr) minmax(70px,1fr) 52px 100px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
 .rank .pos{color:var(--texto3);font-weight:700;text-align:right}.rank .nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -211,116 +211,67 @@ function baixarCSV() {
   a.download = 'vendas_' + periodo().join('_a_') + '.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 
-// ------------------------------------------------------------ aba Relatório
-function ranking(g, total, max, classe, lim) {
-  if (!g.length) return '<p class="vazio">Sem vendas.</p>';
-  var topo = g[0].qtd || 1;
-  return g.slice(0, lim || 30).map(function (x, i) {
-    return '<div class="rank ' + (classe || '') + '"><span class="pos">' + (i + 1) + 'º</span><span class="nome" title="' + esc(x.nome) + '">' + esc(x.nome) + '</span>' +
-      '<div class="barra"><i style="width:' + Math.max(2, 100 * x.qtd / topo) + '%"></i><span>' + int(x.qtd) + ' vendas</span></div>' +
-      '<em>' + pct(x.qtd, total) + '</em><em>' + brl(x.valor) + '</em></div>';
-  }).join('');
+// ------------------------------------------------------------ aba Relatório (resumo em números da lista, com os mesmos filtros)
+function categoria(p) {
+  p = norm(p);
+  var fam = /vip/.test(p) ? 'VIP' : 'FIT';
+  var tipo = /recorr/.test(p) ? 'Recorrente' : /anual/.test(p) ? 'Anual' : /semestr/.test(p) ? 'Semestral' : /mensal/.test(p) ? 'Mensal' : 'Outros';
+  return tipo + ' ' + fam;
 }
-function variacao(a, b) {
-  if (!b) return a ? '<span class="var sobe">novo</span>' : '';
-  var d = Math.round(100 * (a - b) / b);
-  return '<span class="var ' + (d >= 0 ? 'sobe' : 'desce') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%</span>';
+var ORDEM_CAT = ['Anual FIT', 'Anual VIP', 'Recorrente FIT', 'Recorrente VIP', 'Semestral FIT', 'Semestral VIP', 'Mensal FIT', 'Mensal VIP', 'Outros FIT', 'Outros VIP'];
+function mesesDe(l) { var s = {}; l.forEach(function (v) { s[dataDe(v).slice(0, 7)] = 1; }); return Object.keys(s).sort(); }
+function mesCurto(m) { return MESES[+m.slice(5, 7) - 1].replace(/^./, function (c) { return c.toUpperCase(); }); }
+// tabela com uma coluna por mês (quando o período pega mais de um) + total, valor e %
+function tabelaResumo(titulo, l, chave, ordem) {
+  var ms = mesesDe(l), varios = ms.length > 1, n = l.length, g = agrupar(l, chave);
+  if (ordem) g.sort(function (a, b) { var x = ordem.indexOf(a.nome), y = ordem.indexOf(b.nome); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+  var h = '<div class="c"><h2>' + titulo + '</h2><div class="tabela"><table><thead><tr><th style="cursor:default"></th>' +
+    (varios ? ms.map(function (m) { return '<th class="n" style="cursor:default">' + mesCurto(m) + '</th>'; }).join('') : '') +
+    '<th class="n" style="cursor:default">Vendas</th><th class="n" style="cursor:default">%</th><th class="n" style="cursor:default">Valor</th></tr></thead><tbody>';
+  g.forEach(function (x) {
+    var lx = l.filter(function (v) { return (typeof chave === 'function' ? chave(v) : v[chave]) === x.nome; });
+    h += '<tr><td><b>' + esc(x.nome) + '</b></td>' +
+      (varios ? ms.map(function (m) { var q = lx.filter(function (v) { return dataDe(v).slice(0, 7) === m; }).length; return '<td class="n">' + (q || '<span class="sub">0</span>') + '</td>'; }).join('') : '') +
+      '<td class="n"><b>' + x.qtd + '</b></td><td class="n sub">' + pct(x.qtd, n) + '</td><td class="n">' + brl(x.valor) + '</td></tr>';
+  });
+  h += '<tr class="total"><td>Total</td>' + (varios ? ms.map(function (m) { return '<td class="n">' + l.filter(function (v) { return dataDe(v).slice(0, 7) === m; }).length + '</td>'; }).join('') : '') +
+    '<td class="n">' + n + '</td><td class="n">100%</td><td class="n">' + brl(soma(l)) + '</td></tr>';
+  return h + '</tbody></table></div></div>';
+}
+function textoResumo(l) {
+  var ms = mesesDe(l), t = [];
+  ms.forEach(function (m) {
+    var lm = l.filter(function (v) { return dataDe(v).slice(0, 7) === m; }), n = lm.length;
+    t.push('VENDAS ' + mesCurto(m).toUpperCase() + (est.mes || ms.length > 1 ? '' : ' (' + textoPeriodo() + ')') + ': ' + n + ' · ' + brl(soma(lm)));
+    t.push('');
+    agrupar(lm, 'unidade').forEach(function (x) { t.push(x.qtd + ' ' + x.nome); });
+    t.push('');
+    var cat = agrupar(lm, function (v) { return categoria(v.plano); });
+    cat.sort(function (a, b) { return ORDEM_CAT.indexOf(a.nome) - ORDEM_CAT.indexOf(b.nome); });
+    cat.forEach(function (x) { t.push(x.nome + ': ' + x.qtd + ' (' + pct(x.qtd, n) + ')'); });
+    t.push('');
+    var vip = lm.filter(function (v) { return categoria(v.plano).indexOf('VIP') > 0; }).length;
+    t.push('Plano VIP: ' + pct(vip, n) + ' (' + vip + ')');
+    t.push('Plano FIT: ' + pct(n - vip, n) + ' (' + (n - vip) + ')');
+    t.push('');
+  });
+  return t.join('\n').trim();
 }
 function relatorio() {
-  var p = periodo(), l = filtrar(), tot = soma(l), n = l.length;
-  // período anterior do mesmo tamanho (para comparar)
-  var dur = Math.round((new Date(p[1] + 'T12:00:00Z') - new Date(p[0] + 'T12:00:00Z')) / 864e5) + 1;
-  var pa = [somaDias(p[0], -dur), somaDias(p[0], -1)];
-  var temAnterior = pa[1] >= R.desde, la = temAnterior ? filtrar(false, pa) : [];
-  // mês corrente pela metade: compara com o mesmo pedaço do mês anterior
-  if (est.mes && est.mes === hojeISO().slice(0, 7)) {
-    var h = hojeISO(), ini = somaDias(p[0], -1).slice(0, 7) + '-01', fimA = ini.slice(0, 8) + h.slice(8, 10);
-    pa = [ini, fimA < somaDias(p[0], -1) ? fimA : somaDias(p[0], -1)]; temAnterior = pa[1] >= R.desde; la = temAnterior ? filtrar(false, pa) : [];
-  }
-  var uni = agrupar(l, 'unidade'), plan = agrupar(l, 'plano'), fam = agrupar(l, function (v) { return familia(v.plano); });
-  var forma = agrupar(l, 'forma'), vend = agrupar(l, 'operador');
+  var l = filtrar(), n = l.length, tot = soma(l);
+  if (!n) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
+  var vip = l.filter(function (v) { return categoria(v.plano).indexOf('VIP') > 0; }), fit = n - vip.length;
   var h = '<div class="kpis">' +
-    '<div class="k"><small>Vendas</small><b>' + int(n) + '</b><p>' + esc(textoPeriodo()) + (temAnterior ? ' · ' + variacao(n, la.length) + ' vs ' + dataBR(pa[0]).slice(0, 5) + '–' + dataBR(pa[1]).slice(0, 5) : '') + '</p></div>' +
-    '<div class="k verde"><small>Faturamento</small><b>' + brl(tot) + '</b><p>' + (temAnterior ? variacao(tot, soma(la)) + ' vs período anterior (' + brl(soma(la)) + ')' : 'sem período anterior para comparar') + '</p></div>' +
-    '<div class="k azul"><small>Ticket médio</small><b>' + brl(n ? tot / n : 0) + '</b><p>' + (temAnterior && la.length ? 'antes: ' + brl(soma(la) / la.length) : '&nbsp;') + '</p></div>' +
-    '<div class="k cinza"><small>Unidades com venda</small><b>' + int(uni.length) + '</b><p>' + int(vend.length) + ' vendedores · ' + int(plan.length) + ' planos</p></div></div>';
-
-  h += '<div class="c"><h2>Aspectos principais para direcionar a equipe</h2>' + insights(l, la, uni, plan, fam, forma, vend, temAnterior, pa) + '</div>';
-  h += '<div class="grade">';
-  h += '<div class="c"><h2>Unidades mais vendidas</h2>' + ranking(uni, n) + '</div>';
-  h += '<div class="c"><h2>Planos mais vendidos</h2>' + ranking(plan, n, 0, 'azul', 15) +
-    '<h2 style="margin-top:14px">Por família de plano</h2>' + ranking(fam, n, 0, 'azul') + '</div>';
-  h += '<div class="c"><h2>Formas de pagamento</h2>' + ranking(forma, n) + '<p class="sub" style="margin-top:6px">Forma lida dos recebimentos pagos da venda no EVO. Boleto vale só o 1º boleto (regra da comissão).</p></div>';
-  h += '<div class="c"><h2>Vendedores</h2>' + ranking(vend, n, 0, 'azul') + '</div>';
-  h += '</div>';
-  h += '<div class="c"><h2>Vendas por dia</h2>' + porDia(l, p) + '</div>';
-  h += '<div class="grade"><div class="c"><h2>Dia da semana</h2>' + ranking(agrupar(l, function (v) { return SEMANA[new Date(dataDe(v) + 'T12:00:00Z').getUTCDay()]; }), n, 0, 'azul') + '</div>';
-  h += '<div class="c"><h2>Unidade × forma de pagamento</h2>' + cruzado(l, uni, forma) + '</div></div>';
+    '<div class="k"><small>Vendas</small><b>' + int(n) + '</b><p>' + esc(textoPeriodo()) + '</p></div>' +
+    '<div class="k verde"><small>Faturamento</small><b>' + brl(tot) + '</b><p>ticket médio ' + brl(tot / n) + '</p></div>' +
+    '<div class="k"><small>Plano FIT</small><b>' + pct(fit, n) + '</b><p>' + fit + ' vendas · ' + brl(tot - soma(vip)) + '</p></div>' +
+    '<div class="k azul"><small>Plano VIP</small><b>' + pct(vip.length, n) + '</b><p>' + vip.length + ' vendas · ' + brl(soma(vip)) + '</p></div></div>';
+  h += '<div class="grade">' + tabelaResumo('Vendas por unidade', l, 'unidade') +
+    '<div>' + tabelaResumo('Planos', l, function (v) { return categoria(v.plano); }, ORDEM_CAT) +
+    tabelaResumo('Formas de pagamento', l, 'forma') + tabelaResumo('Vendedores', l, 'operador') + '</div></div>';
+  h += '<div class="c"><div class="acoes"><h2 style="margin:0">Resumo para copiar</h2><span class="sub">pronto para colar no Teams/WhatsApp</span><button id="copiarResumo" style="margin-left:auto">Copiar</button></div>' +
+    '<pre id="resumoTxt" style="white-space:pre-wrap;font:14px/1.5 \'Segoe UI\',Arial,sans-serif;color:var(--texto2)">' + esc(textoResumo(l)) + '</pre></div>';
   return h;
-}
-function porDia(l, p) {
-  var de = p[0] < R.desde ? R.desde : p[0], ate = p[1] > hojeISO() ? hojeISO() : p[1], dias = [], d = de, m = {};
-  l.forEach(function (v) { var k = dataDe(v); m[k] = (m[k] || 0) + 1; });
-  while (d <= ate && dias.length < 120) { dias.push(d); d = somaDias(d, 1); }
-  if (!dias.length) return '<p class="vazio">Sem dias no período.</p>';
-  var max = Math.max.apply(null, dias.map(function (x) { return m[x] || 0; }).concat([1]));
-  return '<div class="dias">' + dias.map(function (x) {
-    var q = m[x] || 0, dom = new Date(x + 'T12:00:00Z').getUTCDay() === 0;
-    return '<div class="d' + (dom ? ' dom' : '') + '" title="' + dataBR(x) + ': ' + q + ' vendas"><b>' + (q || '') + '</b><i style="height:' + (100 * q / max) + '%"></i><span>' + x.slice(8, 10) + '</span></div>';
-  }).join('') + '</div><p class="sub">Barras cinza = domingos.</p>';
-}
-function cruzado(l, uni, forma) {
-  var fs = forma.slice(0, 5).map(function (f) { return f.nome; });
-  if (!fs.length) return '<p class="vazio">Sem vendas.</p>';
-  var h = '<div class="tabela"><table><thead><tr><th>Unidade</th>' + fs.map(function (f) { return '<th class="n">' + esc(f) + '</th>'; }).join('') + '<th class="n">Total</th></tr></thead><tbody>';
-  uni.forEach(function (u) {
-    var lu = l.filter(function (v) { return v.unidade === u.nome; });
-    h += '<tr><td class="uni">' + esc(u.nome) + '</td>' + fs.map(function (f) { var q = lu.filter(function (v) { return v.forma === f; }).length; return '<td class="n">' + (q ? q + ' <span class="sub">' + pct(q, lu.length) + '</span>' : '<span class="sub">—</span>') + '</td>'; }).join('') + '<td class="n">' + lu.length + '</td></tr>';
-  });
-  return h + '</tbody></table></div>';
-}
-function insights(l, la, uni, plan, fam, forma, vend, temAnterior, pa) {
-  var n = l.length, tot = soma(l), out = [];
-  if (!n) return '<p class="vazio">Sem vendas no período.</p>';
-  function add(tipo, t) { out.push('<div class="insight ' + tipo + '">' + t + '</div>'); }
-  // concentração por unidade
-  var top3 = uni.slice(0, 3), q3 = top3.reduce(function (s, x) { return s + x.qtd; }, 0);
-  add('', '<b>' + esc(uni[0].nome) + '</b> é a unidade que mais vende: <b>' + uni[0].qtd + '</b> vendas (' + pct(uni[0].qtd, n) + ', ' + brl(uni[0].valor) + '). ' +
-    (uni.length > 3 ? '<span>As 3 primeiras (' + top3.map(function (x) { return esc(x.nome); }).join(', ') + ') somam ' + pct(q3, n) + ' das vendas.</span>' : ''));
-  // unidades com pouca venda (oportunidade)
-  var fracas = uni.filter(function (x) { return x.qtd <= Math.max(1, Math.round(n / uni.length / 4)); });
-  if (fracas.length && uni.length > 4) add('alerta', '<b>Unidades com pouca venda</b> no período: ' + fracas.slice(0, 8).map(function (x) { return esc(x.nome) + ' (' + x.qtd + ')'; }).join(', ') + '. <span>Vale reforçar as listas de ligação e campanhas dessas unidades.</span>');
-  // variação por unidade vs período anterior
-  if (temAnterior && la.length) {
-    var ant = {}; agrupar(la, 'unidade').forEach(function (x) { ant[x.nome] = x.qtd; });
-    var dif = uni.map(function (x) { return { nome: x.nome, d: x.qtd - (ant[x.nome] || 0), a: ant[x.nome] || 0, q: x.qtd }; });
-    Object.keys(ant).forEach(function (k) { if (!uni.some(function (x) { return x.nome === k; })) dif.push({ nome: k, d: -ant[k], a: ant[k], q: 0 }); });
-    dif.sort(function (a, b) { return b.d - a.d; });
-    var sobe = dif.filter(function (x) { return x.d > 0; }).slice(0, 3), desce = dif.filter(function (x) { return x.d < 0; }).slice(-3).reverse();
-    var cmp = 'vs ' + dataBR(pa[0]).slice(0, 5) + '–' + dataBR(pa[1]).slice(0, 5);
-    if (sobe.length) add('bom', '<b>Cresceram</b> ' + cmp + ': ' + sobe.map(function (x) { return esc(x.nome) + ' (' + x.a + ' → ' + x.q + ')'; }).join(', ') + '.');
-    if (desce.length) add('alerta', '<b>Caíram</b> ' + cmp + ': ' + desce.map(function (x) { return esc(x.nome) + ' (' + x.a + ' → ' + x.q + ')'; }).join(', ') + '. <span>Ponto de atenção para a próxima semana.</span>');
-  }
-  // planos
-  add('info', '<b>Plano mais vendido:</b> ' + esc(plan[0].nome) + ' — ' + plan[0].qtd + ' vendas (' + pct(plan[0].qtd, n) + '). ' +
-    '<span>Por família: ' + fam.map(function (x) { return esc(x.nome) + ' ' + pct(x.qtd, n) + ' (ticket ' + brl(x.valor / x.qtd) + ')'; }).join(' · ') + '.</span>');
-  // forma de pagamento
-  add('info', '<b>Forma de pagamento mais usada:</b> ' + esc(forma[0].nome) + ' (' + pct(forma[0].qtd, n) + '). <span>' + forma.slice(1, 4).map(function (x) { return esc(x.nome) + ' ' + pct(x.qtd, n); }).join(' · ') + '</span>');
-  var bol = l.filter(function (v) { return /boleto/i.test(v.forma) || /boleto/i.test(v.plano); }).length;
-  if (bol) add('', '<b>' + pct(bol, n) + ' das vendas são no boleto</b> (' + bol + '). <span>No boleto só o 1º boleto pago conta; acompanhar os próximos vencimentos evita perda.</span>');
-  // vendedores
-  if (vend.length > 1) {
-    var media = n / vend.length;
-    add('', '<b>Vendedor destaque:</b> ' + esc(vend[0].nome) + ' com ' + vend[0].qtd + ' vendas (' + brl(vend[0].valor) + '). <span>Média da equipe: ' + media.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' por vendedor. Abaixo da metade da média: ' +
-      (vend.filter(function (x) { return x.qtd < media / 2; }).map(function (x) { return esc(x.nome) + ' (' + x.qtd + ')'; }).join(', ') || 'ninguém') + '.</span>');
-  }
-  // dia da semana
-  var sem = agrupar(l, function (v) { return SEMANA[new Date(dataDe(v) + 'T12:00:00Z').getUTCDay()]; });
-  if (sem.length > 2) add('info', '<b>Melhor dia da semana:</b> ' + sem[0].nome + ' (' + pct(sem[0].qtd, n) + ' das vendas). <span>Mais fraco: ' + sem[sem.length - 1].nome + ' (' + pct(sem[sem.length - 1].qtd, n) + ').</span>');
-  // oportunidade (código de oportunidade, não aluno)
-  var opo = l.filter(function (v) { return v.tipo === 'Oportunidade'; }).length;
-  if (opo) add('alerta', '<b>' + opo + ' venda(s) ainda com código de oportunidade</b> (cliente não virou aluno no EVO). <span>Conferir o cadastro: filtre na Lista e veja a etiqueta "oportunidade".</span>');
-  return out.join('');
 }
 
 // ------------------------------------------------------------ geral
@@ -358,6 +309,7 @@ document.getElementById('conteudo').addEventListener('click', function (e) {
   var u = e.target.closest('td.uni');
   if (u && est.aba === 'lista') { est.unidade = u.textContent; desenhar(); }
   if (e.target.id === 'baixar') baixarCSV();
+  if (e.target.id === 'copiarResumo') { try { navigator.clipboard.writeText(document.getElementById('resumoTxt').textContent); e.target.textContent = 'Copiado'; } catch (x) {} }
 });
 aplicarRapido('tudo');
 desenhar();
