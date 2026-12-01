@@ -226,22 +226,22 @@ function telaLinks() {
 }
 
 // ---------------- Conferência com o EVO ----------------
-var TIPOS = { apagada: 'Apagada no EVO', semRecebimento: 'Sem recebimento', pagamentoCancelado: 'Pagamento cancelado', semPagamento: 'Sem parcela paga', duplicada: 'Possível duplicada' };
+var TIPOS = { refeita: 'Apagada e refeita', apagada: 'Apagada no EVO', semRecebimento: 'Sem recebimento', pagamentoCancelado: 'Pagamento cancelado', semPagamento: 'Sem parcela paga', duplicada: 'Possível duplicada' };
 function telaConferencia() {
   var C = G.conferencia;
-  if (!C) return '<div class="c vazio">A conferência com o EVO ainda não rodou. Ela começa na próxima coleta e confere 60 vendas a cada 5 minutos.</div>';
+  if (!C) return '<div class="c vazio">A conferência com o EVO ainda não rodou. Ela começa na próxima coleta e confere as vendas pagas dos últimos 7 dias.</div>';
   var itens = C.itens.filter(function (i) { return filtroConf === 'todos' || i.tipo === filtroConf; });
   var cont = {}; C.itens.forEach(function (i) { cont[i.tipo] = (cont[i.tipo] || 0) + 1; });
   var linhas = itens.map(function (i) {
     return '<tr><td class="nome">' + esc(i.operador) + '</td><td class="n">' + esc(i.id) + '</td><td>' + dataHora(i.quando) + '</td><td>' + esc(i.cliente) + '</td><td>' + esc(i.plano) +
-      '</td><td class="n">' + brl(i.valor) + '</td><td><span class="tag no">' + esc(TIPOS[i.tipo] || i.tipo) + '</span><div class="sub">' + esc(i.motivo) + '</div></td></tr>';
+      '</td><td class="n">' + brl(i.valor) + '</td><td><span class="tag ' + (i.tipo === 'refeita' ? 'at' : 'no') + '">' + esc(TIPOS[i.tipo] || i.tipo) + '</span><div class="sub">' + esc(i.motivo) + '</div></td></tr>';
   }).join('') || '<tr><td colspan="7" class="vazio">Nenhuma divergência.</td></tr>';
-  return '<div class="kpis">' + k('Vendas conferidas', C.conferidas + ' de ' + C.total, 'pagas no mês, conferidas de novo no EVO') +
+  return '<div class="kpis">' + k('Vendas conferidas', C.conferidas + ' de ' + C.total, 'pagas desde ' + (C.desde ? C.desde.slice(8, 10) + '/' + C.desde.slice(5, 7) : 'o início do mês') + ' (últimos ' + (C.dias || 7) + ' dias), conferidas de novo no EVO') +
     Object.keys(TIPOS).map(function (t) { return cont[t] ? k(TIPOS[t], cont[t], '') : ''; }).join('') + '</div>' +
     '<div class="c rolar"><h2>Vendas contadas como pagas que não batem com o EVO</h2><div class="filtro"><button data-fconf="todos" aria-pressed="' + (filtroConf === 'todos') + '">Todas</button>' +
     Object.keys(TIPOS).filter(function (t) { return cont[t]; }).map(function (t) { return '<button data-fconf="' + t + '" aria-pressed="' + (filtroConf === t) + '">' + TIPOS[t] + '</button>'; }).join('') +
     '</div><table><thead><tr><th>Vendedor</th><th class="n">Venda EVO</th><th>Pago em</th><th>Cliente</th><th>Plano</th><th class="n">Valor</th><th>O que houve</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
-    '<p class="legenda">Só aponta: essas vendas continuam contando na TV e na comissão até alguém corrigir no EVO ou nos ajustes. Conferido em ' + dataHora(C.em) + '.</p></div>';
+    '<p class="legenda">Antes de apontar, o cliente é procurado no EVO pelo código e pelo nome completo em todas as unidades (o código muda quando a oportunidade vira aluno). Só aponta: essas vendas continuam contando na TV e na comissão até alguém corrigir no EVO ou nos ajustes. Conferido em ' + dataHora(C.em) + '.</p></div>';
 }
 
 // ---------------- Links do Balcão ----------------
