@@ -87,7 +87,7 @@ def relatorio(saida, guarda, cred_evo, dp):
         return
     try:
         get = lambda caminho: coletor_core.http_json(cred_evo['baseUrl'] + caminho, cred_evo['headers'])
-        r = relatorio_vendas.montar(get, guarda, dp.get('historicoVendas') or [], dp.get('atualizadoEm'))
+        r = relatorio_vendas.montar(get, guarda, dp.get('historicoVendas') or [], dp.get('atualizadoEm'), dp)
         with open(os.path.join(saida, 'relvendas.json'), 'w', encoding='utf-8') as f:
             json.dump(r, f, ensure_ascii=False)
         print('relatório de vendas ok —', len(r['vendas']), 'vendas,', r['faltam'], 'ainda sem detalhe do EVO', flush=True)

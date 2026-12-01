@@ -103,6 +103,35 @@ details.c summary{font-weight:600}
 .rel .rodape{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#141310;border:1px solid #2f2c22;border-radius:12px;padding:11px 16px;margin-bottom:14px;font-size:15px;color:var(--texto2)}
 .rel .rodape b{color:#fff}.rel .pill{background:var(--ouro);color:#111;font:700 11px var(--mono);letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:5px}.rel .sep{color:var(--texto3)}
 .rel details summary{list-style:none;cursor:pointer}.rel details summary .rot{margin:0}
+.rel .vends{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:12px}
+.rel .vd{background:#1c1b17;border:1px solid #2f2c22;border-radius:12px;padding:14px 16px}
+.rel .vd-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.rel .vd-nome{font-size:22px;font-weight:800;color:#fff}
+.rel .selo{font:700 13px var(--mono);letter-spacing:1px;padding:5px 10px;border-radius:7px;background:#2a2a2a;color:var(--texto2);white-space:nowrap}
+.rel .selo.m1{background:#5a3d1a;color:#ffcf8a}.rel .selo.m2{background:#4a4a4a;color:#fff}.rel .selo.m3{background:#7a5f12;color:#ffe08a}.rel .selo.sm{background:var(--ouro);color:#111}.rel .selo.sem{background:#4a2626;color:#ffb3b3}
+.rel .meta{margin:16px 0 4px}.rel .meta-barra{position:relative;height:12px;background:#2a2820;border-radius:6px;margin:0 14px 30px 0}
+.rel .meta-barra s{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#b8860b,var(--ouro))}
+.rel .meta-barra i{position:absolute;top:-4px;width:2px;height:20px;background:#6b6553;transform:translateX(-1px)}.rel .meta-barra i.ok{background:#3ddc84}
+.rel .meta-barra i span{position:absolute;top:22px;left:50%;transform:translateX(-50%);font:10.5px/1.15 var(--mono);color:var(--texto3);text-align:center;white-space:nowrap}
+.rel .meta-barra i.ok span{color:#3ddc84}.rel .meta-txt b{color:#fff}
+.rel .vd-mix{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px;font:12.5px var(--mono);color:var(--texto3)}
+.rel .vd-mix .trilho{margin:0;height:7px}.rel .vd-mix .f b{color:var(--ouro)}.rel .vd-mix .v b{color:var(--ciano)}
+.rel .vd-unis{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.rel .vd-unis span{background:#141310;border:1px solid #2f2c22;border-radius:6px;padding:3px 8px;font-size:12.5px;color:var(--texto2)}.rel .vd-unis b{color:#fff;margin-left:3px}
+.rel .vd-det{margin-top:10px}.rel .vd-det summary{cursor:pointer;font:12px var(--mono);color:var(--texto3);letter-spacing:1px;text-transform:uppercase}.rel .vd-det summary:hover{color:var(--ouro)}
+.rel .vresumo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:15px;color:var(--texto2);margin-bottom:10px}.rel .vresumo>b{font-size:22px;color:#fff}
+.rel .leg{margin-left:auto;display:flex;align-items:center;gap:6px;font:11.5px var(--mono);color:var(--texto3)}.rel .leg i{width:10px;height:10px;border-radius:3px;margin-left:8px}
+.c-sem{background:#d35454}.c-m1{background:#c27c2c}.c-m2{background:#c9c9c9}.c-m3{background:#EEAE0E}.c-sm{background:#3ddc84}
+.rel .vl{display:grid;grid-template-columns:28px 170px 96px minmax(260px,1fr) 128px 150px;gap:16px;align-items:center;padding:12px 14px;border-radius:12px;background:#1a1915;border:1px solid #2a2720;border-left:4px solid #d35454;margin-bottom:8px}
+.rel .vl.m1{border-left-color:#c27c2c}.rel .vl.m2{border-left-color:#c9c9c9}.rel .vl.m3{border-left-color:#EEAE0E}.rel .vl.sm{border-left-color:#3ddc84}
+@media(max-width:1100px){.rel .vl{grid-template-columns:28px 1fr 90px;}.rel .vl-meta,.rel .vl-mix{grid-column:1/-1}}
+.rel .vl-pos{font:700 15px var(--mono);color:var(--texto3);text-align:center}
+.rel .vl-nome b{display:block;font-size:19px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rel .vl small{display:block;font:12px var(--mono);color:var(--texto3);margin-top:2px}
+.rel .vl-qtd{text-align:right}.rel .vl-qtd b{font-size:28px;color:#fff;line-height:1}
+.rel .vl-meta .meta-barra{margin:0 0 16px}.rel .vl-meta .meta-barra i span{top:20px;font-size:10.5px}
+.rel .vl.sem .meta-barra s{background:#d35454}.rel .vl.m1 .meta-barra s{background:#c27c2c}.rel .vl.m2 .meta-barra s{background:#c9c9c9}.rel .vl.m3 .meta-barra s{background:#EEAE0E}.rel .vl.sm .meta-barra s{background:#3ddc84}
+.rel .vl-status{text-align:center}.rel .vl-status .selo{display:inline-block}.rel .vl-status small b{color:#fff}
+.rel .selo.m1{background:#c27c2c33;color:#f0b06a}.rel .selo.m2{background:#c9c9c933;color:#eee}.rel .selo.m3{background:#eeae0e33;color:#ffd46a}.rel .selo.sm{background:#3ddc8433;color:#7ff0ae}.rel .selo.sem{background:#d3545433;color:#ff9c9c}
+.rel .vl-mix .trilho{height:8px;margin:0}.rel .vl-mix em{font-style:normal}.rel .vl-mix .f{color:var(--ouro)}.rel .vl-mix .v{color:var(--ciano)}
+.rel .vl-uni{grid-column:2/-1;margin-top:-4px}.rel .ver-uni{color:var(--texto3);text-decoration:underline;cursor:pointer}.rel .ver-uni:hover{color:var(--ouro)}.rel .vl-uni summary{cursor:pointer;font:11.5px var(--mono);color:var(--texto3);letter-spacing:1px;text-transform:uppercase;width:max-content}.rel .vl-uni summary:hover{color:var(--ouro)}.rel .vl-uni .vd-unis{margin-top:8px}
 </style>
 </head>
 <body>
@@ -115,6 +144,7 @@ details.c summary{font-weight:600}
   <div class="abas" role="tablist">
     <button role="tab" data-aba="lista">Lista de vendas</button>
     <button role="tab" data-aba="relatorio">Relatório</button>
+    <button role="tab" data-aba="vendedores">Vendedores</button>
     <a href="./#menu">menu</a>
   </div>
   <div class="rapido" id="rapido"></div>
@@ -136,7 +166,7 @@ function limpar(r) {
 var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 var SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 var est = { aba: 'lista', base: 'pago', mes: '', de: '', ate: '', unidade: '', vendedor: '', forma: '', plano: '', busca: '', ord: 'data', desc: true, rapido: 'tudo' };
-(function () { var a = (location.hash.match(/aba=(\w+)/) || [])[1]; if (a === 'relatorio') est.aba = a; })();
+(function () { var a = (location.hash.match(/aba=(\w+)/) || [])[1]; if (a === 'relatorio' || a === 'vendedores') est.aba = a; })();
 
 function esc(t) { return String(t == null ? '—' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function brl(v) { return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
@@ -185,9 +215,10 @@ function agrupar(l, f) {
 
 function desenharRapido() {
   var h = hojeISO(), mesAtual = h.slice(0, 7), ms = meses();
-  var b = [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', 'Últimos 7 dias']];
+  var soMes = est.aba === 'vendedores';
+  var b = soMes ? [] : [['hoje', 'Hoje'], ['ontem', 'Ontem'], ['7d', 'Últimos 7 dias']];
   ms.forEach(function (m) { b.push(['m:' + m, nomeMes(m).replace(/^./, function (c) { return c.toUpperCase(); }) + (m === mesAtual ? ' (atual)' : '')]); });
-  b.push(['tudo', 'Tudo desde ' + diaMes(R.desde)]);
+  if (!soMes) b.push(['tudo', 'Tudo desde ' + diaMes(R.desde)]);
   document.getElementById('rapido').innerHTML = b.map(function (x) { return '<button data-rapido="' + x[0] + '" aria-pressed="' + (est.rapido === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
 }
 function aplicarRapido(r) {
@@ -200,6 +231,9 @@ function aplicarRapido(r) {
 function opt(lista, sel, todos) { return '<option value="">' + todos + '</option>' + lista.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
 function desenharFiltros() {
   var p = periodo();
+  var f = document.getElementById('filtros');
+  f.style.display = est.aba === 'vendedores' ? 'none' : '';
+  if (est.aba === 'vendedores') return;
   document.getElementById('filtros').innerHTML =
     '<label>Mês<select id="fMes"><option value="">— período livre —</option>' + meses().map(function (m) { return '<option value="' + m + '"' + (m === est.mes ? ' selected' : '') + '>' + nomeMes(m) + '</option>'; }).join('') + '</select></label>' +
     '<label>De<input type="date" id="fDe" value="' + p[0] + '" min="' + R.desde + '"></label>' +
@@ -307,6 +341,57 @@ function textoResumo(l) {
   return t.join('\n').trim();
 }
 function brl0(v) { return (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }); }
+// Vendedores: FIT × VIP, unidades e meta. Meta = faixas da comissão (por dia, seg a sáb):
+// M1 3 vendas · M2 5 · M3 7 · SM 10. Meta do período = mínimo da faixa × dias úteis do período (até hoje).
+function rot(t, cor) { return '<div class="rot"><i class="' + (cor || '') + '"></i>' + t + '</div>'; }
+var FAIXAS_META = [['M1', 3], ['M2', 5], ['M3', 7], ['SM', 10]];
+function diasUteis() {
+  var p = periodo(), d = p[0] < R.desde ? R.desde : p[0], fim = p[1] > hojeISO() ? hojeISO() : p[1], n = 0;
+  while (d <= fim) { if (new Date(d + 'T12:00:00Z').getUTCDay() !== 0) n++; d = somaDias(d, 1); }
+  return n;
+}
+// dias que o vendedor trabalhou no período (ligações no discador ou venda no dia, como na comissão do DP)
+function diasDele(nome) {
+  var p = periodo(), lst = (R.diasTrabalhados || {})[nome];
+  if (!lst) return diasUteis();
+  return lst.filter(function (d) { return d >= p[0] && d <= p[1]; }).length;
+}
+function vendedoresSec(l) {
+  var vend = agrupar(l, 'operador');
+  if (!vend.length) return '';
+  var linhas = vend.map(function (x) {
+    var lv = l.filter(function (v) { return v.operador === x.nome; });
+    var vip = lv.filter(function (v) { return categoria(v.plano).indexOf('VIP') > 0; }).length;
+    var du = diasDele(x.nome), media = du ? x.qtd / du : 0, atual = null, prox = null;
+    FAIXAS_META.forEach(function (f) { if (media >= f[1]) atual = f; else if (!prox) prox = f; });
+    return { x: x, lv: lv, vip: vip, fit: x.qtd - vip, du: du, media: media, atual: atual, prox: prox };
+  });
+  var naMeta = linhas.filter(function (r) { return r.atual; }).length;
+  var h = '<div class="pn">' + rot('Vendedores · ' + (est.mes ? nomeMes(est.mes) : esc(textoPeriodo()))) +
+    '<div class="vresumo"><b>' + naMeta + '</b> de ' + linhas.length + ' na meta (M1 ou mais)' +
+    '<span class="leg"><i class="c-sem"></i>abaixo da M1<i class="c-m1"></i>M1<i class="c-m2"></i>M2<i class="c-m3"></i>M3<i class="c-sm"></i>SM</span></div>';
+  linhas.forEach(function (r, i) {
+    var x = r.x, topo = FAIXAS_META[3][1] * r.du || 1, cls = r.atual ? r.atual[0].toLowerCase() : 'sem';
+    var faltam = r.prox ? Math.max(0, r.prox[1] * r.du - x.qtd) : 0;
+    var unis = agrupar(r.lv, 'unidade');
+    h += '<div class="vl ' + cls + '">' +
+      '<div class="vl-pos">' + (i + 1) + '</div>' +
+      '<div class="vl-nome"><b>' + esc(x.nome) + '</b><small>' + r.du + ' dias · ' + r.media.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '/dia · <a class="ver-uni" data-uni="' + i + '">unidades</a></small></div>' +
+      '<div class="vl-qtd"><b>' + x.qtd + '</b><small>' + brl0(x.valor) + '</small></div>' +
+      '<div class="vl-meta"><div class="meta-barra"><s style="width:' + Math.min(100, 100 * x.qtd / topo) + '%"></s>' +
+      FAIXAS_META.map(function (f) { var q = f[1] * r.du; return '<i style="left:' + (100 * q / topo) + '%" class="' + (x.qtd >= q ? 'ok' : '') + '"><span>' + f[0] + ' ' + q + '</span></i>'; }).join('') + '</div></div>' +
+      '<div class="vl-status"><span class="selo ' + cls + '">' + (r.atual ? r.atual[0] : 'Abaixo M1') + '</span><small>' + (r.prox ? 'faltam <b>' + faltam + '</b> p/ ' + r.prox[0] : 'Super Meta!') + '</small></div>' +
+      '<div class="vl-mix" title="FIT ' + r.fit + ' · VIP ' + r.vip + '"><div class="trilho"><s style="width:' + (x.qtd ? 100 * r.fit / x.qtd : 0) + '%"></s></div><small><em class="f">' + r.fit + ' FIT</em> · <em class="v">' + r.vip + ' VIP</em></small></div>' +
+      '<div class="vl-uni" id="uni' + i + '" hidden><div class="vd-unis">' + unis.map(function (u) { return '<span>' + esc(u.nome) + ' <b>' + u.qtd + '</b></span>'; }).join('') + '</div></div>' +
+      '</div>';
+  });
+  return h + '<p class="sub2" style="margin-top:12px">Meta = faixa por dia × dias que cada um trabalhou no mês (ligação no ramal ou venda no dia): M1 3 · M2 5 · M3 7 · SM 10 vendas por dia.</p></div>';
+}
+function vendedores() {
+  var l = R.vendas.filter(function (v) { return dataDe(v).slice(0, 7) === est.mes; });
+  if (!l.length) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
+  return '<div class="rel">' + vendedoresSec(l) + '</div>';
+}
 function relatorio() {
   var l = filtrar(), n = l.length, tot = soma(l);
   if (!n) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
@@ -407,10 +492,12 @@ function desenhar() {
   var falta = R.faltam ? ' · buscando detalhes de ' + R.faltam + ' venda(s) no EVO' : '';
   document.getElementById('info').innerHTML = 'Atualizado ' + dataBR(R.atualizadoEm) + ' ' + hora(R.atualizadoEm) + falta +
     '<br><span class="sub">vendas pagas do call center desde ' + dataBR(R.desde) + ' · mesma base da comissão do DP</span>';
-  document.getElementById('conteudo').innerHTML = est.aba === 'relatorio' ? relatorio() : lista();
+  document.getElementById('conteudo').innerHTML = est.aba === 'relatorio' ? relatorio() : est.aba === 'vendedores' ? vendedores() : lista();
   history.replaceState(null, '', '#aba=' + est.aba);
 }
-document.querySelector('.abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-aba]'); if (b) { est.aba = b.dataset.aba; desenhar(); } });
+document.querySelector('.abas').addEventListener('click', function (e) { var b = e.target.closest('button[data-aba]'); if (b) { est.aba = b.dataset.aba; mesDosVendedores(); desenhar(); } });
+// aba Vendedores: filtra só por mês (a meta é do mês); sem mês escolhido, abre no mês atual
+function mesDosVendedores() { if (est.aba === 'vendedores' && !est.mes) { est.mes = hojeISO().slice(0, 7); est.de = est.ate = ''; est.rapido = 'm:' + est.mes; } }
 document.getElementById('rapido').addEventListener('click', function (e) { var b = e.target.closest('[data-rapido]'); if (b) { aplicarRapido(b.dataset.rapido); desenhar(); } });
 document.getElementById('filtros').addEventListener('change', function (e) {
   var id = e.target.id, v = e.target.value;
@@ -435,8 +522,11 @@ document.getElementById('conteudo').addEventListener('click', function (e) {
   var u = e.target.closest('td.uni');
   if (u && est.aba === 'lista') { est.unidade = u.textContent; desenhar(); }
   if (e.target.id === 'baixar') baixarCSV();
+  var vu = e.target.closest('[data-uni]');
+  if (vu) { var d = document.getElementById('uni' + vu.dataset.uni); d.hidden = !d.hidden; vu.textContent = d.hidden ? 'unidades' : 'fechar'; }
 });
 aplicarRapido('tudo');
+mesDosVendedores();
 desenhar();
 setInterval(function () { window.UFIT_LER_MESMA().then(function (r) { R = window.REL = limpar(r); desenhar(); }).catch(function () {}); }, 5 * 60000);
 </script>

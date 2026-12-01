@@ -40,7 +40,7 @@ def _extra(s):
             'forma': _forma(s.get('receivables') or [])}
 
 
-def montar(get, guarda, historico, atualizado_em):
+def montar(get, guarda, historico, atualizado_em, dp=None):
     vendas = sorted((v for v in historico if (v.get('quando') or '')[:10] >= RELATORIO_DESDE),
                     key=lambda v: v['quando'], reverse=True)
     c = guarda.ler('relvendas') or {}
@@ -72,5 +72,17 @@ def montar(get, guarda, historico, atualizado_em):
             'plano': v.get('plano', ''), 'valor': v.get('valor') or 0,
             'forma': e.get('forma') or 'Buscando no EVO…', 'operador': v.get('operador', ''),
         })
-    return {'atualizadoEm': atualizado_em, 'desde': RELATORIO_DESDE, 'vendas': saida,
+    # dias trabalhados de cada vendedor (ligações no ramal ou venda no dia; mesmo critério da comissão do DP):
+    # a meta de cada um no relatório = faixa × dias que ELE trabalhou no período
+    dias = {}
+    if dp:
+        import comissao_ops
+        meses = sorted({v['pago'][:7] for v in saida} | {atualizado_em[:7]} if atualizado_em else {v['pago'][:7] for v in saida})
+        for nome in sorted({v['operador'] for v in saida if v['operador']}):
+            d = set()
+            for m in meses:
+                d |= {x for x in comissao_ops._dias_trabalhados(dp, nome, m) if x >= RELATORIO_DESDE}
+            d |= {v['pago'][:10] for v in saida if v['operador'] == nome}
+            dias[nome] = sorted(d)
+    return {'atualizadoEm': atualizado_em, 'desde': RELATORIO_DESDE, 'vendas': saida, 'diasTrabalhados': dias,
             'faltam': sum(1 for v in vendas if str(v['id']) not in extra)}
