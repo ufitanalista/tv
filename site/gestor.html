@@ -41,6 +41,15 @@ td.nome{font-weight:700;white-space:nowrap}
 .legenda{color:var(--texto3);font-size:13px;margin-top:8px}
 a{color:var(--amarelo)}
 .copiar{background:var(--cartao2);color:var(--texto2);border:1px solid var(--linha);border-radius:6px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer}
+/* aba Ranking: a TV 2 inteira (tv2.html#crm) dentro do painel, ocupando a tela */
+#tv{display:none;width:100%;border:0;flex:1;min-height:0;background:var(--fundo)}
+body.r{padding:0;height:100vh;display:flex;flex-direction:column}
+body.r .wrap{max-width:none;width:100%;flex:1;display:flex;flex-direction:column;min-height:0}
+body.r header,body.r #erros,body.r #conteudo{display:none}
+body.r .abas{margin:0;padding:8px 14px;border-bottom:1px solid var(--linha);align-items:center}
+body.r .abas button{padding:5px 13px;font-size:14px}
+body.r #tv{display:block}
+.abas .menu{margin-left:auto;font-size:13px;display:none}body.r .abas .menu{display:inline}
 input.busca{background:var(--cartao2);border:1px solid var(--linha);border-radius:8px;color:var(--texto);padding:7px 10px;font:inherit;width:min(320px,100%);margin-bottom:10px}
 </style>
 </head>
@@ -52,20 +61,23 @@ input.busca{background:var(--cartao2);border:1px solid var(--linha);border-radiu
     <div class="dir" id="info"></div>
   </header>
   <div class="abas" role="tablist">
+    <button role="tab" data-aba="ranking">Ranking</button>
     <button role="tab" data-aba="resumo">Resumo</button>
     <button role="tab" data-aba="ligacoes">Ligações</button>
     <button role="tab" data-aba="vendas">Vendas e conversão</button>
     <button role="tab" data-aba="links">Links de pagamento</button>
     <button role="tab" data-aba="conferencia">Conferência com o EVO</button>
     <button role="tab" data-aba="balcao">Links do Balcão</button>
+    <a class="menu" href="./#menu">menu</a>
   </div>
   <div id="erros"></div>
   <main id="conteudo"></main>
+  <iframe id="tv" title="Ranking de vendas"></iframe>
 </div>
 <script src="cripto.js" data-arquivo="gestao.enc" data-var="GESTAO" data-sal="ufit-gestao" data-titulo="Painel do Gestor"></script>
 <script type="text/plain" class="app">
 var G = window.GESTAO, D = null, B = null, faltaTV = false;
-var aba = (location.hash.match(/aba=(\w+)/) || [])[1] || 'resumo';
+var aba = (location.hash.match(/aba=(\w+)/) || [])[1] || 'ranking';
 var filtroLinks = 'todos', filtroConf = 'todos', buscaBalcao = '';
 
 function esc(t) { return String(t == null ? '—' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -258,6 +270,10 @@ function avisoTV(o) {
 
 // ---------------- moldura ----------------
 function desenhar() {
+  // Ranking = a própria TV 2 (mesma tela, metas e horários, período, modo TV); carrega uma vez e fica viva entre as abas
+  var r = aba === 'ranking', fr = document.getElementById('tv');
+  document.body.classList.toggle('r', r);
+  if (r && !fr.getAttribute('src')) fr.setAttribute('src', 'tv2.html#crm');
   document.querySelectorAll('.abas button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.aba === aba); });
   var t = { resumo: telaResumo, ligacoes: telaLigacoes, vendas: telaVendas, links: telaLinks, conferencia: telaConferencia, balcao: telaBalcao }[aba] || telaResumo;
   document.getElementById('conteudo').innerHTML = (aba === 'resumo' && !D) ? avisoTV('O resumo de vendas') + telaLigacoes() : t();
