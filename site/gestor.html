@@ -384,14 +384,14 @@ function telaBalcao() {
     return '<tr><td class="nome">' + esc(u.nome) + '<div class="sub">' + esc(u.cidade || '') + '</div></td>' + ops.map(function (o) {
       var t = u.paginas && u.paginas[o.chave];
       if (!t) return '<td><span class="tag no">sem link</span></td>';
-      var url = 'https://evo-totem.w12app.com.br/UFITACADEMIA/' + u.idBranch + '/site/landing-page/' + t;
+      var url = 'https://evo-totem.w12app.com.br/UFITACADEMIA/' + u.idBranch + '/site/' + t;
       return '<td><a href="' + esc(url) + '" target="_blank" rel="noopener">abrir</a> <button class="copiar" data-copiar="' + esc(url) + '">copiar</button></td>';
     }).join('') + '</tr>';
   }).join('');
   var faltam = 0; (B.unidades || []).forEach(function (u) { ops.forEach(function (o) { if (!(u.paginas && u.paginas[o.chave])) faltam++; }); });
   return '<div class="c rolar"><h2>Página de vendas de cada vendedor em cada unidade</h2><input class="busca" id="buscaBalcao" placeholder="Buscar unidade" value="' + esc(buscaBalcao) + '">' +
     '<table><thead>' + cab + '</thead><tbody>' + linhas + '</tbody></table>' +
-    '<p class="legenda">' + (faltam ? faltam + ' combinações sem link. ' : '') + 'São as páginas "CALLCENTER" de cada unidade no EVO, as mesmas que o Balcão usa. ' + (B.links ? 'Links conferidos no EVO em ' + dataHora(B.links.geradoEm) + '.' : 'Balcão gerado em ' + dataHora(B.geradoEm) + '.') + '</p></div>';
+    '<p class="legenda">' + (faltam ? faltam + ' combinações sem link. ' : '') + 'São as páginas "CALLCENTER" de cada unidade no EVO (Administrativo › Página de vendas), as mesmas que o Balcão usa. Endereço no formato novo do EVO (/site/código; o antigo /site/landing-page/código parou de abrir em 12/2026). ' + (B.links ? 'Links conferidos no EVO em ' + dataHora(B.links.geradoEm) + '.' : 'Balcão gerado em ' + dataHora(B.geradoEm) + '.') + '</p></div>';
 }
 
 function avisoTV(o) {
