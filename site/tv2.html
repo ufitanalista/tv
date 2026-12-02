@@ -633,6 +633,7 @@ body::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;
   <nav class="navbar" aria-label="Abas">
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-hoje" aria-selected="true" aria-controls="v-hoje" type="button">Hoje</button>
+      <button class="tab" role="tab" id="tab-ontem" aria-selected="false" aria-controls="v-ontem" type="button" hidden>Ontem</button>
       <button class="tab" role="tab" id="tab-mes" aria-selected="false" aria-controls="v-mes" type="button">Mês</button>
       <button class="tab" role="tab" id="tab-vendas" aria-selected="false" aria-controls="v-vendas" type="button">Vendas e pendentes</button>
       <button class="tab" role="tab" id="tab-operacao" aria-selected="false" aria-controls="v-operacao" type="button">Operação</button>
@@ -665,6 +666,7 @@ body::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;
   <div class="flag" id="flag" hidden>Dados de exemplo. No CRM e na TV, os números vêm do robô (GoVoice + EVO). Toque em “Ativar som” e depois em “Simular venda” pra ver e ouvir as comemorações. “Zerar teste” volta todo mundo para zero.</div>
 
   <section class="view" id="v-hoje" role="tabpanel" aria-labelledby="tab-hoje"></section>
+  <section class="view" id="v-ontem" role="tabpanel" aria-labelledby="tab-ontem" hidden></section>
   <section class="view" id="v-mes" role="tabpanel" aria-labelledby="tab-mes" hidden></section>
   <section class="view" id="v-vendas" role="tabpanel" aria-labelledby="tab-vendas" hidden></section>
   <section class="view" id="v-operacao" role="tabpanel" aria-labelledby="tab-operacao" hidden></section>
@@ -767,7 +769,9 @@ var ABAS = [
 var $ = function(id){ return document.getElementById(id); };
 var root = document.documentElement;
 var D = null, fonte = null, aba = "hoje", tv = false, rodSeg = 0;
-var anterior = { hoje: { prev: {}, cur: {} }, mes: { prev: {}, cur: {} } };
+var anterior = { hoje: { prev: {}, cur: {} }, mes: { prev: {}, cur: {} }, ontem: { prev: {}, cur: {} } };
+/* ONTEM: só no Painel do Gestor (gestor.html manda por postMessage { tipo: "ufit-ontem", dia, rotulo, vendas: { nome: [qtd, valor] } }) */
+var ONTEM = null;
 var vistos = null, metasVistas = null, fila = [], festaAtiva = false, rose = {}, pessoas = {};
 var audioCtx = null, somOn = false, ruido = null, ultQtd = null, ultLideres = null;
 
@@ -855,13 +859,14 @@ function participantes(d){
       atendidas: num(o.atendidas), tmaSeg: num(o.tmaSeg),
       hoje: { qtd: num(o.vendasHoje && o.vendasHoje.qtd), valor: num(o.vendasHoje && o.vendasHoje.valor) },
       mes: { qtd: num(o.vendasMes && o.vendasMes.qtd), valor: num(o.vendasMes && o.vendasMes.valor) },
+      ontem: vendaOntem(o.nome || o.govoice || o.evo),
       turno: o.turno || null
     };
   });
   arr(d.ia).forEach(function(a, i){
     ops.push({ id: "ia-" + (a.id || a.nome || i), nomeFull: String(a.nome || "Lívia"), equipes: [], ia: true, status: "ia",
       hoje: { qtd: num(a.vendasHoje && a.vendasHoje.qtd), valor: num(a.vendasHoje && a.vendasHoje.valor) },
-      mes: { qtd: num(a.vendasMes && a.vendasMes.qtd), valor: num(a.vendasMes && a.vendasMes.valor) }, turno: a.turno || null });
+      mes: { qtd: num(a.vendasMes && a.vendasMes.qtd), valor: num(a.vendasMes && a.vendasMes.valor) }, ontem: vendaOntem(a.nome), turno: a.turno || null });
   });
   var first = {};
   ops.forEach(function(p){ var f = p.nomeFull.trim().split(/\s+/)[0]; first[f] = (first[f] || 0) + 1; });
@@ -977,7 +982,7 @@ function basearMetas(){
   participantes(D).forEach(function(p){ var n = nivelDe(p.hoje.qtd, m); if (n) atual[p.id] = n; });
   metasVistas = atual; lsSet(chaveMetas(), metasVistas);
 }
-function redesenhar(){ if (!D) return; viewRanking("hoje"); viewRanking("mes"); pintarRitmo(); }
+function redesenhar(){ if (!D) return; viewRanking("hoje"); viewRanking("ontem"); viewRanking("mes"); pintarRitmo(); }
 function aplicarEq(novo){
   var antes = JSON.stringify(metasDia());
   EQ = { metas: (novo && novo.metas) || {}, horarios: (novo && novo.horarios) || {} };
@@ -1076,6 +1081,7 @@ function metaDiaRitmo(todos){
   return { qtd: Math.max(1, Math.ceil(Math.max(0, alvo - feitas) / dias)) };
 }
 function viewRanking(campo){
+  if (campo === "ontem" && !ONTEM) return [];
   var v = $("v-" + campo); v.textContent = "";
   var todos = participantes(D);
   var lista = rankear(todos.filter(noRanking), campo);
@@ -1085,16 +1091,17 @@ function viewRanking(campo){
   var tot = todos.reduce(function(s, p){ return { q: s.q + p[campo].qtd, v: s.v + p[campo].valor }; }, { q: 0, v: 0 });
   var atendidas = num(D.totais && D.totais.atendidas);
   var vendendo = humanos.filter(function(p){ return p.qtd > 0; }).length;
-  var isHoje = campo === "hoje";
+  var isHoje = campo === "hoje", isOntem = campo === "ontem";
   if (isHoje){ pessoas = {}; lista.forEach(function(p){ pessoas[p.id] = p; }); }
 
   v.append(h("div", { class: "kpis" },
-    kpi("g", isHoje ? "Vendas hoje" : "Vendas no mês", String(tot.q), "time + IA"),
-    kpi("g", isHoje ? "Faturado hoje" : "Faturado no mês", brl(tot.v)),
+    kpi("g", isHoje ? "Vendas hoje" : isOntem ? "Vendas " + ONTEM.rotulo.toLowerCase() : "Vendas no mês", String(tot.q), isOntem ? ONTEM.dataTxt : "time + IA"),
+    kpi("g", isHoje ? "Faturado hoje" : isOntem ? "Faturado " + ONTEM.rotulo.toLowerCase() : "Faturado no mês", brl(tot.v)),
     kpi("", "Ticket médio", tot.q ? brl(tot.v / tot.q) : "—", "por venda"),
     isHoje ? kpi("b", "Conversão hoje", atendidas ? (Math.round(humanos.reduce(function(s, p){ return s + p.qtd; }, 0) / atendidas * 1000) / 10).toLocaleString("pt-BR") + "%" : "—", "vendas ÷ ligações atendidas")
            : kpi("b", "Vendendo", vendendo + " de " + humanos.length, "com 1 venda ou mais"),
-    metaKpi(isHoje ? (D.metaDia || metaDiaRitmo(todos)) : (D.metaMes || CONFIG.metaMes), tot.q, tot.v, isHoje ? "Meta do dia" : "Meta do mês")));
+    isOntem ? metaKpi({ qtd: m.m1 * humanos.length }, tot.q, tot.v, "Meta do dia (M1)")
+           : metaKpi(isHoje ? (D.metaDia || metaDiaRitmo(todos)) : (D.metaMes || CONFIG.metaMes), tot.q, tot.v, isHoje ? "Meta do dia" : "Meta do mês")));
 
   // pódio
   var stage = h("section", { class: "stage", "aria-label": "Pódio" }, h("span", { class: "stage-label" }, "Pódio"));
@@ -1124,7 +1131,7 @@ function viewRanking(campo){
   });
   if (!rose[campo] && top.length){ rose[campo] = true; pod.classList.add("rise"); }
   stage.append(pod);
-  if (!top.length) stage.append(h("div", { class: "stage-msg" }, isHoje ? "Ainda sem vendas hoje" : "Ainda sem vendas no mês", h("small", null, "a primeira venda abre o pódio")));
+  if (!top.length) stage.append(h("div", { class: "stage-msg" }, isHoje ? "Ainda sem vendas hoje" : isOntem ? "Sem vendas " + ONTEM.rotulo.toLowerCase() : "Ainda sem vendas no mês", h("small", null, "a primeira venda abre o pódio")));
   var chao = h("div", { class: "floor", "aria-hidden": "true",
     html: '<span class="ring r3"></span><span class="ring r2"></span><span class="ring r1"></span><span class="pulse"></span><span class="pulse b"></span><span class="pulse c"></span>' });
   stage.append(chao);
@@ -1144,7 +1151,7 @@ function viewRanking(campo){
       h("span", { class: "pos" }, p.rank ? [String(p.rank), h("sup", null, "º")] : "–"),
       avatarEl(p),
       h("div", { class: "mid" },
-        h("div", { class: "line1" }, isHoje ? medalhaMini(nivelDe(p.qtd, m)) : null, h("span", { class: "nm" }, p.nome), p.ia ? h("span", { class: "ia-tag" }, "IA") : h("span", { class: "eq" }, p.equipes.slice(0, 2).join(" · ")), movEl(p), isHoje ? relogioEl() : null),
+        h("div", { class: "line1" }, isHoje || isOntem ? medalhaMini(nivelDe(p.qtd, m)) : null, h("span", { class: "nm" }, p.nome), p.ia ? h("span", { class: "ia-tag" }, "IA") : h("span", { class: "eq" }, p.equipes.slice(0, 2).join(" · ")), movEl(p), isHoje ? relogioEl() : null),
         isHoje ? barraDia(m) :
         h("div", { class: "bar " + bcls, role: "img", "aria-label": p.qtd + " de " + m.sm + " vendas da Super Meta" },
           h("i", { style: "width:" + pct.toFixed(1) + "%" }),
@@ -1154,6 +1161,7 @@ function viewRanking(campo){
   v.append(h("div", { class: "arena" }, stage,
     h("aside", { class: "board", "aria-label": "Demais posições" },
       h("div", { class: "board-head" }, h("h2", null, "Na briga"), isHoje ? h("span", { class: "metas-lbl" }, h("b", { class: "c1" }, "M1 " + m.m1), " · ", h("b", { class: "c2" }, "M2 " + m.m2), " · ", h("b", { class: "c3" }, "M3 " + m.m3), " · ", h("b", { class: "c4" }, "SM " + m.sm))
+               : isOntem ? h("span", { class: "metas-lbl" }, h("b", { class: "c1" }, "M1 " + m.m1), " · ", h("b", { class: "c2" }, "M2 " + m.m2), " · ", h("b", { class: "c3" }, "M3 " + m.m3), " · ", h("b", { class: "c4" }, "SM " + m.sm))
                : h("span", null, "M1 " + m.m1 + " · Super Meta " + m.sm + " no mês")),
       isHoje ? h("div", { class: "legenda", "aria-hidden": "true" },
         h("span", null, h("i", { style: "--c:var(--gold)" }), "no ritmo"), h("span", null, h("i", { style: "--c:var(--down)" }), "fora do ritmo"),
@@ -2460,11 +2468,12 @@ function atualizar(dados, origem){
   if (!dados || typeof dados !== "object") return;
   if (origem !== fonte){
     fonte = origem; vistos = null; metasVistas = null; ultQtd = null; ultLideres = null; fila = [];
-    anterior = { hoje: { prev: {}, cur: {} }, mes: { prev: {}, cur: {} } };
+    anterior = { hoje: { prev: {}, cur: {} }, mes: { prev: {}, cur: {} }, ontem: { prev: {}, cur: {} } };
     if (origem !== "exemplo") ["hoje", "mes"].forEach(function(c){ var s = lsGet("ufit-rank-" + origem + "-" + c + "-" + hojeKey()); if (s && s.cur) anterior[c] = { prev: s.prev || {}, cur: s.cur }; });
   }
   D = dados;
   var hoje = viewRanking("hoje");
+  viewRanking("ontem");
   viewRanking("mes");
   viewVendas();
   viewOperacao();
@@ -2482,7 +2491,28 @@ window.RankingUFit = {
 };
 window.addEventListener("message", function(e){
   var m = e.data; if (m && m.tipo === "ufit-ranking" && m.dados) atualizar(m.dados, "crm");
+  if (m && m.tipo === "ufit-ontem" && m.vendas && e.source === window.parent) receberOntem(m);
 });
+/* Ontem (só no Painel do Gestor): vendas pagas do último dia de trabalho, vindas do gestao (vendasDias) */
+function normNome(t){ t = String(t || ""); try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return t.toLowerCase().trim().replace(/\s+/g, " "); }
+function vendaOntem(nome){
+  if (!ONTEM) return { qtd: 0, valor: 0 };
+  var n = normNome(nome), x = ONTEM.idx[n] || ONTEM.idx1[n.split(" ")[0]];
+  return x ? { qtd: num(x[0]), valor: num(x[1]) } : { qtd: 0, valor: 0 };
+}
+function receberOntem(m){
+  var idx = {}, idx1 = {}, c1 = {};
+  Object.keys(m.vendas).forEach(function(k){ var n = normNome(k), f = n.split(" ")[0]; idx[n] = m.vendas[k]; c1[f] = (c1[f] || 0) + 1; idx1[f] = m.vendas[k]; });
+  Object.keys(c1).forEach(function(f){ if (c1[f] > 1) delete idx1[f]; });
+  var d = String(m.dia || "");
+  ONTEM = { dia: d, rotulo: m.rotulo || "Ontem", dataTxt: d.slice(8, 10) + "/" + d.slice(5, 7), idx: idx, idx1: idx1 };
+  var b = $("tab-ontem"); b.textContent = ONTEM.rotulo; b.title = "Ranking de " + ONTEM.dataTxt;
+  if (!ABAS.some(function(a){ return a.id === "ontem"; })){
+    ABAS.splice(1, 0, { id: "ontem", titulo: ["Ranking de vendas", ONTEM.rotulo + " · " + ONTEM.dataTxt] });
+    b.hidden = false; b.addEventListener("click", function(){ mostrarAba("ontem"); });
+  } else ABAS[1].titulo = ["Ranking de vendas", ONTEM.rotulo + " · " + ONTEM.dataTxt];
+  if (D) viewRanking("ontem");
+}
 
 /* ---------- simulador (só com dados de exemplo) ---------- */
 function simular(){
@@ -2514,7 +2544,7 @@ function zerarTeste(){
   if (!D || !D.exemplo) return;
   fila = []; if (festaAtiva) proximaFesta();
   vistos = null; metasVistas = null; ultQtd = null; ultLideres = null;
-  anterior = { hoje: { prev: {}, cur: {} }, mes: { prev: {}, cur: {} } };
+  anterior = { hoje: { prev: {}, cur: {} }, mes: { prev: {}, cur: {} }, ontem: { prev: {}, cur: {} } };
   atualizar(exemplo(), "exemplo");
 }
 $("btnZerar").addEventListener("click", zerarTeste);
