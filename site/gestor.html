@@ -167,6 +167,10 @@ function mandarOntem() {
   var rot = d === diaISO(-1) ? 'Ontem' : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][new Date(d + 'T12:00:00Z').getUTCDay()];
   try { fr.contentWindow.postMessage({ tipo: 'ufit-ontem', dia: d, rotulo: rot, vendas: (G.vendasDias || {})[d] || {} }, location.origin); } catch (e) {}
 }
+window.addEventListener('message', function (e) {
+  var fr = document.getElementById('tv');
+  if (e.data && e.data.tipo === 'ufit-quero-ontem' && fr && e.source === fr.contentWindow) mandarOntem();
+});
 function hojeISO() { var d = new Date(Date.now() - 3 * 3600e3); return d.toISOString().slice(0, 10); }
 function diaISO(delta) { var d = new Date(Date.now() - 3 * 3600e3 + delta * 864e5); return d.toISOString().slice(0, 10); }
 function vendasDia(d, n) {

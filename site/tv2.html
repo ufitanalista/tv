@@ -2493,6 +2493,8 @@ window.addEventListener("message", function(e){
   var m = e.data; if (m && m.tipo === "ufit-ranking" && m.dados) atualizar(m.dados, "crm");
   if (m && m.tipo === "ufit-ontem" && m.vendas && e.source === window.parent) receberOntem(m);
 });
+/* a TV 2 só começa depois de abrir os dados (senha); o gestor pode ter mandado "ontem" antes disso, então pede de novo */
+if (window.parent !== window) { try { window.parent.postMessage({ tipo: "ufit-quero-ontem" }, location.origin); } catch (e) {} }
 /* Ontem (só no Painel do Gestor): vendas pagas do último dia de trabalho, vindas do gestao (vendasDias) */
 function normNome(t){ t = String(t || ""); try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) {} return t.toLowerCase().trim().replace(/\s+/g, " "); }
 function vendaOntem(nome){
