@@ -149,6 +149,11 @@ details.c summary{font-weight:600}
 .rel .dias-ev{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.rel .dias-ev i{width:16px;height:16px;border-radius:4px;background:#2a2820}
 .rel .dias-ev i.baixo{background:#6b3a3a}.rel .dias-ev i.min{background:#8a6a5a}.rel .dias-ev i.m1{background:#c27c2c}.rel .dias-ev i.m2{background:#c9c9c9}.rel .dias-ev i.m3{background:#EEAE0E}.rel .dias-ev i.sm{background:#3ddc84}
 .rel .dias-ev i.hoje{outline:2px solid #fff;outline-offset:1px}
+/* cores das faixas: vermelho abaixo da M1 (o mínimo também), bronze M1, prata M2, ouro M3, diamante SM */
+.c-sem,.c-min{background:#d35454}.c-m1{background:#CD7F32}.c-m2{background:#D3D9E2}.c-m3{background:#FFC20E}.c-sm{background:#7DE3FF}
+.rel .vl2.min,.rel .vl2.sem{border-left-color:#d35454}.rel .vl2.m1{border-left-color:#CD7F32}.rel .vl2.m2{border-left-color:#D3D9E2}.rel .vl2.m3{border-left-color:#FFC20E}.rel .vl2.sm{border-left-color:#7DE3FF;box-shadow:0 0 18px -8px #7DE3FF}
+.rel .dias-ev i.sem,.rel .dias-ev i.min{background:#d35454}.rel .dias-ev i.m1{background:#CD7F32}.rel .dias-ev i.m2{background:#D3D9E2}.rel .dias-ev i.m3{background:#FFC20E}.rel .dias-ev i.sm{background:#7DE3FF}
+.rel .selo.min,.rel .selo.sem{background:#d3545433;color:#ff9c9c}.rel .selo.m1{background:#cd7f3233;color:#f2b984}.rel .selo.m2{background:#d3d9e233;color:#f4f6fa}.rel .selo.m3{background:#ffc20e33;color:#ffe48a}.rel .selo.sm{background:#7de3ff33;color:#e6fbff}
 </style>
 </head>
 <body>
@@ -404,7 +409,7 @@ function vendedoresSec(l) {
   var naMeta = linhas.filter(function (r) { return r.proj >= FAIXAS_META[1][1]; }).length;
   var h = '<div class="pn">' + rot('Vendedores · ' + nomeMes(est.mes) + (mesAtual ? ' · hoje ' + dataBR(hoje).slice(0, 5) : '')) +
     '<div class="vresumo"><b>' + naMeta + '</b> de ' + linhas.length + (mesAtual ? ' no ritmo da Meta 1 ou mais' : ' fecharam na Meta 1 ou mais') +
-    '<span class="leg"><i class="c-sem"></i>abaixo do mín.<i class="c-min"></i>mín.<i class="c-m1"></i>M1<i class="c-m2"></i>M2<i class="c-m3"></i>M3<i class="c-sm"></i>SM</span></div>';
+    '<span class="leg"><i class="c-sem"></i>abaixo da M1<i class="c-m1"></i>M1 bronze<i class="c-m2"></i>M2 prata<i class="c-m3"></i>M3 ouro<i class="c-sm"></i>SM diamante</span></div>';
   linhas.forEach(function (r, i) {
     var x = r.x;
     // bloco do dia: no mês atual é o dia de hoje; em mês fechado, a média por dia útil
@@ -416,7 +421,8 @@ function vendedoresSec(l) {
     var unis = agrupar(r.lv, 'unidade');
     var quadros = '<div class="dias-ev" title="cada quadrado é um dia útil do mês, na cor da faixa do dia">' + passados.map(function (dd) {
       var v = r.porDia[dd] || 0, f = faixaDe(v, METAS_DIA);
-      return '<i class="' + (f ? f[2] : (v ? 'baixo' : 'zero')) + (dd === hoje ? ' hoje' : '') + '" title="' + dataBR(dd).slice(0, 5) + ': ' + brl0(v) + (f ? ' · ' + f[0] : '') + '"></i>';
+      var c = f && f[2] !== 'min' ? f[2] : (dd === hoje ? 'zero' : 'sem');
+      return '<i class="' + c + (dd === hoje ? ' hoje' : '') + '" title="' + dataBR(dd).slice(0, 5) + ': ' + brl0(v) + (f ? ' · ' + f[0] : '') + '"></i>';
     }).join('') + '</div>';
     h += '<div class="vl2 ' + (mesAtual ? cls : (fFeito ? fFeito[2] : 'sem')) + '">' +
       '<div class="vl-pos">' + (i + 1) + '</div>' +
@@ -439,7 +445,7 @@ function vendedoresSec(l) {
   return h + '<p class="sub2" style="margin-top:12px">Metas da nova comissão. <b>No mês</b>: Mínimo R$ 32.452,95 · M1 R$ 60 mil · M2 R$ 90 mil · M3 R$ 120 mil · SM R$ 160 mil. ' +
     '<b>Por dia</b>: Mínimo R$ 1.708 · M1 R$ 3.158 · M2 R$ 4.737 · M3 R$ 6.316 · SM R$ 8.421. ' +
     (mesAtual ? 'Ritmo = faturamento por dia útil até hoje × dias úteis do mês (seg a sáb); o tracinho branco mostra onde chega. ' : '') +
-    'Quadradinhos = cada dia útil do mês na cor da faixa do dia (vermelho escuro: vendeu abaixo do mínimo do dia; cinza: sem venda).</p></div>';
+    'Quadradinhos = cada dia útil do mês na cor da faixa do dia: vermelho abaixo da M1, bronze M1, prata M2, ouro M3, diamante SM (hoje fica cinza até bater a M1).</p></div>';
 }
 // só os consultores do call center (pedido de 01/12/2026)
 var CONSULTORES = ['Marcus', 'Matheus', 'Natalia', 'Felipe', 'Renato'];
