@@ -156,6 +156,15 @@ details.c summary{font-weight:600}
 .rel .vl2.min,.rel .vl2.sem{border-left-color:#d35454}.rel .vl2.m1{border-left-color:#CD7F32}.rel .vl2.m2{border-left-color:#D3D9E2}.rel .vl2.m3{border-left-color:#FFC20E}.rel .vl2.sm{border-left-color:#7DE3FF;box-shadow:0 0 18px -8px #7DE3FF}
 .rel .dias-ev i.sem,.rel .dias-ev i.min{background:#d35454}.rel .dias-ev i.m1{background:#CD7F32}.rel .dias-ev i.m2{background:#D3D9E2}.rel .dias-ev i.m3{background:#FFC20E}.rel .dias-ev i.sm{background:#7DE3FF}
 .rel .selo.min,.rel .selo.sem{background:#d3545433;color:#ff9c9c}.rel .selo.m1{background:#cd7f3233;color:#f2b984}.rel .selo.m2{background:#d3d9e233;color:#f4f6fa}.rel .selo.m3{background:#ffc20e33;color:#ffe48a}.rel .selo.sm{background:#7de3ff33;color:#e6fbff}
+/* marcas da meta na cor de cada faixa; a faixa já batida fica acesa */
+.rel .meta-barra i[class*="f-"]{opacity:.75}.rel .meta-barra i[class*="f-"].ok{opacity:1}
+.rel .meta-barra i.f-min{background:#d35454}.rel .meta-barra i.f-min span{color:#ff9c9c}
+.rel .meta-barra i.f-m1{background:#CD7F32}.rel .meta-barra i.f-m1 span{color:#F2B984}
+.rel .meta-barra i.f-m2{background:#D3D9E2}.rel .meta-barra i.f-m2 span{color:#F4F6FA}
+.rel .meta-barra i.f-m3{background:#FFC20E}.rel .meta-barra i.f-m3 span{color:#FFE48A}
+.rel .meta-barra i.f-sm{background:#7DE3FF}.rel .meta-barra i.f-sm span{color:#E6FBFF}
+.rel .meta-barra i.ok span{font-weight:700}
+.rel .bloco .meta-barra{margin-bottom:28px}.rel .bloco .falta{margin-top:4px}
 </style>
 </head>
 <body>
@@ -387,7 +396,7 @@ function proxDe(valor, tabela) { for (var i = 0; i < tabela.length; i++) if (tab
 function barraMeta(valor, tabela, extra) {
   var topo = Math.max(tabela[tabela.length - 1][1], valor) * 1.06;
   return '<div class="meta-barra"><s style="width:' + Math.min(100, 100 * valor / topo) + '%"></s>' +
-    tabela.map(function (f) { return '<i style="left:' + (100 * f[1] / topo) + '%" class="' + (valor >= f[1] ? 'ok' : '') + '"><span>' + f[0] + ' ' + (f[1] >= 10000 ? Math.round(f[1] / 1000) + 'k' : (f[1] / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k') + '</span></i>'; }).join('') +
+    tabela.map(function (f) { return '<i style="left:' + (100 * f[1] / topo) + '%" class="f-' + f[2] + (valor >= f[1] ? ' ok' : '') + '"><span>' + f[0] + ' ' + (f[1] >= 10000 ? Math.round(f[1] / 1000) + 'k' : (f[1] / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + 'k') + '</span></i>'; }).join('') +
     (extra && extra.proj ? '<b class="proj" style="left:' + Math.min(100, 100 * extra.proj / topo) + '%"></b>' : '') + '</div>';
 }
 function brlK(v) { return v >= 1000 ? 'R$ ' + (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: v >= 100000 ? 0 : 1 }) + ' mil' : brl0(v); }
