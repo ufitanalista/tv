@@ -160,6 +160,13 @@ function lig(n) { return ((G.ligacoes || {}).hoje || {})[n] || null; }
 function pend(n) { return ((D && D.vendasPendentes) || []).filter(function (v) { return !n || v.operador === n; }); }
 
 // ---------------- Resumo (vivo: placar do dia, alertas, últimas vendas e semana) ----------------
+// aba "Ontem" do ranking (só aqui no gestor): manda para a TV 2 as vendas pagas do último dia de trabalho (domingo não conta)
+function mandarOntem() {
+  var fr = document.getElementById('tv'); if (!fr || !fr.contentWindow || !fr.getAttribute('src')) return;
+  var d = diaISO(-1); if (new Date(d + 'T12:00:00Z').getUTCDay() === 0) d = diaISO(-2);
+  var rot = d === diaISO(-1) ? 'Ontem' : ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'][new Date(d + 'T12:00:00Z').getUTCDay()];
+  try { fr.contentWindow.postMessage({ tipo: 'ufit-ontem', dia: d, rotulo: rot, vendas: (G.vendasDias || {})[d] || {} }, location.origin); } catch (e) {}
+}
 function hojeISO() { var d = new Date(Date.now() - 3 * 3600e3); return d.toISOString().slice(0, 10); }
 function diaISO(delta) { var d = new Date(Date.now() - 3 * 3600e3 + delta * 864e5); return d.toISOString().slice(0, 10); }
 function vendasDia(d, n) {
@@ -403,7 +410,8 @@ function desenhar() {
   // Ranking = a própria TV 2 (mesma tela, metas e horários, período, modo TV); carrega uma vez e fica viva entre as abas
   var r = aba === 'ranking', fr = document.getElementById('tv');
   document.body.classList.toggle('r', r);
-  if (r && !fr.getAttribute('src')) fr.setAttribute('src', 'tv2.html#crm');
+  if (r && !fr.getAttribute('src')) { fr.addEventListener('load', mandarOntem); fr.setAttribute('src', 'tv2.html#crm'); }
+  mandarOntem();
   document.querySelectorAll('.abas button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.aba === aba); });
   var t = { resumo: telaResumo, ligacoes: telaLigacoes, vendas: telaVendas, links: telaLinks, conferencia: telaConferencia, balcao: telaBalcao }[aba] || telaResumo;
   document.getElementById('conteudo').innerHTML = (aba === 'resumo' && !D) ? avisoTV('O resumo de vendas') + telaLigacoes() : t();
