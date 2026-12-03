@@ -25,7 +25,7 @@
   .col-cab .tot { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
   .col-cab .tot b { font-size: 36px; white-space: nowrap; line-height: 1.1; font-weight: 800; color: #ff8a80; font-variant-numeric: tabular-nums; }
   .col-cab .tot span { font-size: 19px; color: var(--texto-2); font-weight: 600; }
-  .lista { flex: 1; min-height: 0; overflow: hidden; padding: 10px 10px 14px; }
+  .lista { flex: 1; min-height: 0; overflow: hidden; padding: 10px 10px 8px; }
   .lista-in { display: flex; flex-direction: column; gap: 8px; }
   .lk { background: var(--cartao-2); border-radius: 10px; padding: 10px 12px; border-left: 6px solid var(--linha); }
   .lk.d0 { border-left-color: var(--livre); }
@@ -50,6 +50,23 @@
   .faixa .pill { background: var(--amarelo); color: #111; font-size: 15px; font-weight: 800; letter-spacing: 1px; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
   .faixa .leg { margin-left: auto; display: flex; gap: 14px; font-size: 17px; }
   .faixa .leg i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  /* mais links do que cabem: a coluna fica mais compacta (nível 1 e 2) e, se ainda não couber, vira páginas que trocam sozinhas */
+  .col.c1 .lk { padding: 6px 10px; }
+  .col.c1 .lk .cli { font-size: 21px; }
+  .col.c1 .lk .val { font-size: 19px; }
+  .col.c1 .lk .l2 { font-size: 15px; margin-top: 1px; }
+  .col.c1 .lk .uni { display: none; }
+  .col.c1 .lista-in { gap: 6px; }
+  .col.c2 .lk { padding: 4px 8px; border-left-width: 5px; }
+  .col.c2 .lk .l2, .col.c2 .lk .uni { display: none; }
+  .col.c2 .lk .cli { font-size: 18px; }
+  .col.c2 .lk .val { font-size: 16px; }
+  .col.c2 .lk .l1 .idade { display: inline-block; font-size: 12px; padding: 1px 6px; }
+  .col.c2 .lista-in { gap: 4px; }
+  .lk .l1 .idade { display: none; }
+  .pag { flex: none; text-align: center; font-size: 17px; font-weight: 700; color: var(--texto-2); padding: 4px 0 8px; }
+  .pag i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--linha); margin: 0 4px; }
+  .pag i.on { background: var(--amarelo); }
 </style>
 </head>
 <body>
@@ -123,8 +140,8 @@ function render() {
     '<div class="numero n-hoje"><div class="rot">Enviados hoje</div><div class="val">' + deHoje + '</div><div class="sub">ainda sem pagamento</div></div>' +
     '<div class="numero n-sai"><div class="rot">Último dia na lista</div><div class="val">' + saem + '</div><div class="sub">ligue hoje antes que esfrie</div></div>';
 
-  var col = document.getElementById('colunas'), pos = {};
-  col.querySelectorAll('.lista').forEach(function (e) { pos[e.dataset.c] = e.scrollTop; });
+  var col = document.getElementById('colunas'), pag = {};
+  col.querySelectorAll('.col').forEach(function (e) { var l = e.querySelector('.lista'); if (l) pag[l.dataset.c] = e._pag || 0; });
   col.innerHTML = CONSULTORES.map(function (c) {
     var lv = porC[c].sort(function (a, b) { return String(b.venda || b.quando).localeCompare(String(a.venda || a.quando)); });
     var tot = lv.reduce(function (s, v) { return s + (v.valor || 0); }, 0);
@@ -133,25 +150,49 @@ function render() {
     if (!lv.length) return '<div class="col zero">' + cab + '<div class="vazio-col"><b>Tudo fechado!</b><span>Nenhum link sem pagamento nos últimos ' + DIAS + ' dias.</span></div></div>';
     return '<div class="col">' + cab + '<div class="lista" data-c="' + esc(c) + '"><div class="lista-in">' + lv.map(function (v) {
       var n = Math.min(DIAS, Math.max(0, idade(v.venda || v.quando)));
-      return '<div class="lk d' + n + '"><div class="l1"><span class="cli">' + esc(v.cliente || 'Cliente') + '</span><span class="val">' + TV.reais(v.valor || 0) + '</span></div>' +
+      return '<div class="lk d' + n + '"><div class="l1"><span class="cli">' + esc(v.cliente || 'Cliente') + '</span><span class="idade">' + txtIdade(n) + '</span><span class="val">' + TV.reais(v.valor || 0) + '</span></div>' +
         '<div class="l2"><span class="pl">' + esc(v.plano || '') + '</span><span class="idade">' + txtIdade(n) + '</span></div>' +
         '<div class="uni">' + esc(unidade(v.unidade)) + '</div></div>';
     }).join('') + '</div></div></div>';
   }).join('');
-  col.querySelectorAll('.lista').forEach(function (e) { if (pos[e.dataset.c]) e.scrollTop = pos[e.dataset.c]; });
+  col.querySelectorAll('.col').forEach(function (e) { var l = e.querySelector('.lista'); if (l) e._pag = pag[l.dataset.c] || 0; });
+  caber();
 }
 
-// lista maior que a coluna: desce devagar, para 4 s no fim e volta ao topo
-setInterval(function () {
-  document.querySelectorAll('.lista').forEach(function (e) {
-    if (e.scrollHeight <= e.clientHeight + 2) return;
-    var agora = Date.now();
-    if (e._ate && agora < e._ate) return;
-    if (e.scrollTop + e.clientHeight >= e.scrollHeight - 1) { e._ate = agora + 4000; e._volta = true; return; }
-    if (e._volta) { e.scrollTop = 0; e._volta = false; e._ate = agora + 4000; return; }
-    e.scrollTop += 1;
+// TV sem controle: tudo tem que aparecer sozinho. Para cada coluna: compacta (c1, c2) até caber;
+// se ainda assim não couber, divide em páginas que trocam a cada SEG_PAGINA segundos.
+var SEG_PAGINA = 8;
+function caber() {
+  document.querySelectorAll('.col').forEach(function (col) {
+    var lista = col.querySelector('.lista'); if (!lista) return;
+    var dentro = lista.querySelector('.lista-in');
+    col.classList.remove('c1', 'c2');
+    var old = col.querySelector('.pag'); if (old) old.remove();
+    Array.prototype.forEach.call(dentro.children, function (e) { e.style.display = ''; });
+    var cabe = function () { return dentro.scrollHeight <= lista.clientHeight - 4; };
+    if (cabe()) return;
+    col.classList.add('c1'); if (cabe()) return;
+    col.classList.remove('c1'); col.classList.add('c2'); if (cabe()) return;
+    // páginas: quantos itens cabem por página
+    var itens = Array.prototype.slice.call(dentro.children), alt = lista.clientHeight - 30, paginas = [[]], h = 0;
+    itens.forEach(function (e) { var a = e.offsetHeight + 4; if (h + a > alt && paginas[paginas.length - 1].length) { paginas.push([]); h = 0; } paginas[paginas.length - 1].push(e); h += a; });
+    col._paginas = paginas; col._pag = (col._pag || 0) % paginas.length;
+    var pg = document.createElement('div'); pg.className = 'pag'; col.appendChild(pg);
+    mostrarPagina(col);
   });
-}, 40);
+}
+function mostrarPagina(col) {
+  var ps = col._paginas; if (!ps) return;
+  ps.forEach(function (p, i) { p.forEach(function (e) { e.style.display = i === col._pag ? '' : 'none'; }); });
+  var pg = col.querySelector('.pag');
+  if (pg) pg.innerHTML = 'página ' + (col._pag + 1) + ' de ' + ps.length + ' &nbsp; ' + ps.map(function (p, i) { return '<i class="' + (i === col._pag ? 'on' : '') + '"></i>'; }).join('');
+}
+setInterval(function () {
+  document.querySelectorAll('.col').forEach(function (col) {
+    if (!col._paginas || col._paginas.length < 2 || !col.querySelector('.pag')) return;
+    col._pag = (col._pag + 1) % col._paginas.length; mostrarPagina(col);
+  });
+}, SEG_PAGINA * 1000);
 
 TV.iniciar();
 render();
