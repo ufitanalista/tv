@@ -22,10 +22,11 @@ CHAVES = os.path.join(CASA, 'ufit-tvs-chaves.json')
 LISTAS = ['operadores.csv', 'tabulacoes.csv', 'ajustes_vendas.csv', 'vendas_ganhas.csv', 'repetir_vendas.csv', 'tv-unidades.json', 'tv-aulas.json', 'empresas_convenio.csv',
           'ramais_historico.csv', 'dias_trabalhados.csv']
 ESTADO = ['vendas_mes.json', 'convenios.json', 'govoice_token.json']
-PAGINAS_TV = {'tv1.html': ('dados.enc', 'DADOS'), 'tv2.html': ('dados.enc', 'DADOS'),
+PAGINAS_TV = {'tv2.html': ('dados.enc', 'DADOS'),
               'convenios.html': ('conv.enc', 'CONV')}
+# tv1.html: desde 03/12/2026 é a tela de links em aberto por consultor, feita só na versão online
 # tv-unidades.html: desde 01/12/2026 é a tela da Black December, feita à parte e publicada direto (aberta, sem dados.enc)
-SO_ONLINE = ('cripto.js', 'index.html', 'gestao.html', 'vendas.html', 'gestor.html', 'balcao-links.enc', 'tv-unidades.html', 'relatorio-vendas.html')  # páginas que só existem na versão online (não vêm do dashboard-tv)
+SO_ONLINE = ('cripto.js', 'index.html', 'gestao.html', 'vendas.html', 'gestor.html', 'balcao-links.enc', 'tv-unidades.html', 'relatorio-vendas.html', 'tv1.html')  # páginas que só existem na versão online (não vêm do dashboard-tv)
 MESCLAR_LINKS = 'const DADOS = window.BALCAO;\n// links do Balcão lidos do EVO a pedido (balcao-links.enc): valem por cima dos que vieram do PC\nif (window.BALCAO_LINKS && window.BALCAO_LINKS.paginas) DADOS.unidades.forEach(u => {\n  const p = window.BALCAO_LINKS.paginas[String(u.idBranch)];\n  if (p) u.paginas = Object.assign({}, u.paginas || {}, p);\n});\n'
 
 COPIAR = ['tv.css', 'nosleep.min.js', 'logo_ufit.png',

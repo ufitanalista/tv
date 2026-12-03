@@ -350,6 +350,7 @@ def reconferir(get, vendas, ids, desde=''):
 # Histórico para o filtro de período da TV 2 (DP calcula a comissão): vendas dos meses anteriores,
 # desde HISTORICO_DESDE. Dia fechado é buscado uma vez; na 1ª carga vai aos poucos (DIAS_POR_CICLO por coleta).
 HISTORICO_DESDE = '2026-09-01'
+LINKS_TV_DIAS = 5  # TV 1: links enviados nos últimos 5 dias sem pagamento (pedido de 03/12/2026)
 LINKS_DIAS = 4  # links sem pagamento mostrados: lançados nos últimos 4 dias + hoje (pedido de 01/12/2026)
 DIAS_POR_CICLO = 15
 
@@ -569,6 +570,28 @@ def coletar(cred_evo, cred_gv, guarda):
                 'venda': v.get('venda', v['quando']), 'vencida': v.get('vencida', False)}
     recentes = sorted(pagas, key=lambda v: v['quando'], reverse=True)
     pendentes = sorted(sem_pagamento, key=lambda v: v['quando'], reverse=True)
+    # TV 1 (pedido de 03/12/2026): links enviados nos últimos LINKS_TV_DIAS dias que ainda não foram pagos, por
+    # consultor, para ninguém "deixar dinheiro na mesa". Fora: o cliente que já pagou outra venda lançada depois
+    # (link apagado e refeito, ou fechou por outro link) e links repetidos do mesmo cliente (fica o mais novo).
+    def _nome(t):
+        return ' '.join(unicodedata.normalize('NFD', str(t or '')).encode('ascii', 'ignore').decode().lower().split())
+    todas_v = {v['id']: v for v in hist + mes + dia}.values()
+    desde_tv = (hoje - timedelta(days=LINKS_TV_DIAS)).isoformat()
+    pagou = {}
+    for v in todas_v:
+        if v['pago'] and v.get('cliente'):
+            n = _nome(v['cliente'])
+            pagou[n] = max(pagou.get(n, ''), (v.get('venda') or v['quando'])[:10])
+    abertos = {}
+    for v in sorted(todas_v, key=lambda v: v.get('venda') or v['quando'], reverse=True):
+        dv = (v.get('venda') or v['quando'])[:10]
+        if v['pago'] or dv < desde_tv or not v.get('cliente'):
+            continue
+        n = _nome(v['cliente'])
+        if pagou.get(n, '') >= dv:
+            continue
+        abertos.setdefault((v['idEmployee'], n), v)
+    links_tv = sorted(abertos.values(), key=lambda v: v.get('venda') or v['quando'], reverse=True)
     dados = dict(g)
     dados.update({
         'exemplo': False,
@@ -577,6 +600,7 @@ def coletar(cred_evo, cred_gv, guarda):
         'ultimasVendas': [item(v) for v in recentes[:6]],
         'vendasRecentes': [item(v) for v in recentes[:20]],   # aba "Últimas vendas"
         'vendasPendentes': [item(v) for v in pendentes],      # aba "Vendas pendentes"
+        'linksAbertos': [item(v) for v in links_tv],         # TV 1: links sem pagamento dos últimos 5 dias
     })
     # filtro de período da TV 2 (comissão): todas as vendas pagas desde HISTORICO_DESDE, pela data do pagamento.
     # Vai em dados['_dp'], que NÃO entra no arquivo das TVs: na nuvem vira dp.enc, aberto só com a senha do DP.
