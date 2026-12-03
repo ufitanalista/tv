@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Call Center · Links em aberto</title>
-<!-- TV 1 (desde 03/12/2026): links de pagamento enviados nos últimos 5 dias que ainda não foram pagos, por consultor.
+<!-- TV 1 (desde 03/12/2026): links de pagamento enviados nos últimos 7 dias que ainda não foram pagos, por consultor.
      Dados: DADOS.linksAbertos (coletor_core.py, LINKS_TV_DIAS), no dados.enc das TVs. Só leitura. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -73,7 +73,7 @@
 <div id="palco">
   <div class="topo">
     <img src="logo_ufit.png" alt="UFit">
-    <h1>LINKS EM ABERTO · <span>ÚLTIMOS 5 DIAS</span></h1>
+    <h1>LINKS EM ABERTO · <span>ÚLTIMOS 7 DIAS</span></h1>
     <div class="direita">
       <span class="selo-exemplo" id="selo" style="display:none">DADOS DE EXEMPLO</span>
       <div class="data" id="data"></div>
@@ -85,7 +85,7 @@
   <div class="faixa">
     <span class="pill">Não deixe dinheiro na mesa</span>
     <span>Cada link é um cliente que já disse <b>sim</b>: ligue de novo e feche.</span>
-    <span class="leg"><span><i style="background:var(--livre)"></i>hoje</span><span><i style="background:var(--amarelo)"></i>1–2 dias</span><span><i style="background:#ff8a3d"></i>3–4 dias</span><span><i style="background:var(--critico)"></i>último dia na lista</span></span>
+    <span class="leg"><span><i style="background:var(--livre)"></i>hoje</span><span><i style="background:var(--amarelo)"></i>1–2 dias</span><span><i style="background:#ff8a3d"></i>3–6 dias</span><span><i style="background:var(--critico)"></i>último dia na lista</span></span>
   </div>
 </div>
 
@@ -94,7 +94,7 @@
 <script src="tv-comum.js"></script>
 <script type="text/plain" class="app">
 var CONSULTORES = ['Marcus', 'Natalia', 'Matheus', 'Felipe', 'Renato'];
-var DIAS = 5;
+var DIAS = 7;
 var esc = TV.esc;
 function D() { return window.DADOS; }
 function norm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
@@ -150,7 +150,8 @@ function render() {
     if (!lv.length) return '<div class="col zero">' + cab + '<div class="vazio-col"><b>Tudo fechado!</b><span>Nenhum link sem pagamento nos últimos ' + DIAS + ' dias.</span></div></div>';
     return '<div class="col">' + cab + '<div class="lista" data-c="' + esc(c) + '"><div class="lista-in">' + lv.map(function (v) {
       var n = Math.min(DIAS, Math.max(0, idade(v.venda || v.quando)));
-      return '<div class="lk d' + n + '"><div class="l1"><span class="cli">' + esc(v.cliente || 'Cliente') + '</span><span class="idade">' + txtIdade(n) + '</span><span class="val">' + TV.reais(v.valor || 0) + '</span></div>' +
+      var cor = n <= 0 ? 'd0' : n <= 2 ? 'd1' : n < DIAS ? 'd3' : 'd5';  // hoje · 1–2 dias · 3 até o penúltimo · último dia
+      return '<div class="lk ' + cor + '"><div class="l1"><span class="cli">' + esc(v.cliente || 'Cliente') + '</span><span class="idade">' + txtIdade(n) + '</span><span class="val">' + TV.reais(v.valor || 0) + '</span></div>' +
         '<div class="l2"><span class="pl">' + esc(v.plano || '') + '</span><span class="idade">' + txtIdade(n) + '</span></div>' +
         '<div class="uni">' + esc(unidade(v.unidade)) + '</div></div>';
     }).join('') + '</div></div></div>';
@@ -197,7 +198,9 @@ setInterval(function () {
 TV.iniciar();
 render();
 setInterval(render, 60000); // vira o dia / muda a idade dos links
-TV.recarregar(30, render);
+TV.recarregar(30, render);  // dados novos a cada 30 s (o coletor atualiza a cada 5 min)
+// a página inteira recarrega a cada 30 min: a TV pega sozinha qualquer mudança de layout, sem ninguém mexer
+setTimeout(function () { location.reload(); }, 30 * 60000);
 </script>
 </body>
 </html>

@@ -350,7 +350,7 @@ def reconferir(get, vendas, ids, desde=''):
 # Histórico para o filtro de período da TV 2 (DP calcula a comissão): vendas dos meses anteriores,
 # desde HISTORICO_DESDE. Dia fechado é buscado uma vez; na 1ª carga vai aos poucos (DIAS_POR_CICLO por coleta).
 HISTORICO_DESDE = '2026-09-01'
-LINKS_TV_DIAS = 5  # TV 1: links enviados nos últimos 5 dias sem pagamento (pedido de 03/12/2026)
+LINKS_TV_DIAS = 7  # TV 1: links enviados nos últimos 7 dias sem pagamento (pedido de 03/12/2026: eram 5)
 LINKS_DIAS = 4  # links sem pagamento mostrados: lançados nos últimos 4 dias + hoje (pedido de 01/12/2026)
 DIAS_POR_CICLO = 15
 
@@ -600,7 +600,7 @@ def coletar(cred_evo, cred_gv, guarda):
         'ultimasVendas': [item(v) for v in recentes[:6]],
         'vendasRecentes': [item(v) for v in recentes[:20]],   # aba "Últimas vendas"
         'vendasPendentes': [item(v) for v in pendentes],      # aba "Vendas pendentes"
-        'linksAbertos': [item(v) for v in links_tv],         # TV 1: links sem pagamento dos últimos 5 dias
+        'linksAbertos': [item(v) for v in links_tv],         # TV 1: links sem pagamento dos últimos 7 dias
     })
     # filtro de período da TV 2 (comissão): todas as vendas pagas desde HISTORICO_DESDE, pela data do pagamento.
     # Vai em dados['_dp'], que NÃO entra no arquivo das TVs: na nuvem vira dp.enc, aberto só com a senha do DP.
