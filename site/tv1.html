@@ -199,8 +199,7 @@ TV.iniciar();
 render();
 setInterval(render, 60000); // vira o dia / muda a idade dos links
 TV.recarregar(30, render);  // dados novos a cada 30 s (o coletor atualiza a cada 5 min)
-// a página inteira recarrega a cada 30 min: a TV pega sozinha qualquer mudança de layout, sem ninguém mexer
-setTimeout(function () { location.reload(); }, 30 * 60000);
+// sem recarregar a página inteira: em algumas TVs o anti-sono (NoSleep) só volta depois de um OK no controle
 </script>
 </body>
 </html>
