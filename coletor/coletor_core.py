@@ -276,7 +276,9 @@ def resumir(vendas, ids):
 
 def vendas_do_mes(get, guarda, ids, hoje):
     """Dias fechados do mês: busca uma vez e guarda (não mudam). Refaz se mudar o mês ou a lista de operadores."""
-    chave = {'mes': hoje.strftime('%Y-%m'), 'ids': sorted(ids), 'regra': 'comissionado-pago-cliente'}
+    # 'regra' com sufixo: mudar o sufixo força buscar de novo os dias fechados do mês (ex.: comissionado trocado no EVO
+    # depois do dia fechado — upgrade da Elisete, venda 648313, passado para a Natália em 08/12/2026).
+    chave = {'mes': hoje.strftime('%Y-%m'), 'ids': sorted(ids), 'regra': 'comissionado-pago-cliente-2'}
     c = guarda.ler('vendas_mes') or {}
     if any(c.get(k) != chave[k] for k in chave):
         c = dict(chave, dias=[], vendas=[])
