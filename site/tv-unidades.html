@@ -81,11 +81,11 @@ h1{font-family:var(--display);font-size:46px;line-height:1;letter-spacing:-1px;m
 .pre .price .x{font-size:44px}
 .pre .price .v{font-size:84px;letter-spacing:-2px}
 .pre .sub{margin-top:8px;font-size:21px}
-.pre .units{margin-top:0;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-template-columns:repeat(2,1fr);flex:1}
-.pre .bomb{grid-column:2;grid-row:1 / -1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 22px;border-radius:14px;background:rgba(var(--pcr),.1);border:1px solid rgba(var(--pcr),.55)}
-.pre .bomb .bn{font-size:30px;font-weight:700;letter-spacing:-.3px}
-.pre .bomb .bp{font-family:var(--mono);font-size:24px;color:var(--ink);white-space:nowrap}
-.pre .bomb .bp i{font-style:normal;display:inline-block;min-width:58px;color:var(--pc);font-weight:700}
+.pre .units{margin-top:0;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-template-columns:minmax(0,1fr) auto;flex:1}
+.pre .bomb{grid-column:2;grid-row:1 / -1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px 22px;border-radius:14px;background:rgba(var(--pcr),.1);border:1px solid rgba(var(--pcr),.55)}
+.pre .bomb .bn{font-size:40px;font-weight:700;letter-spacing:-.3px}
+.pre .bomb .bp{font-family:var(--mono);font-size:32px;color:var(--ink);white-space:nowrap}
+.pre .bomb .bp i{font-style:normal;display:inline-block;min-width:74px;color:var(--pc);font-weight:700}
 .pre .pn{width:420px;flex:none;border-radius:18px;border:1px dashed rgba(255,90,95,.5);background:rgba(255,90,95,.07);padding:14px 22px;display:flex;flex-direction:column;justify-content:center;gap:6px}
 .pre .pn .il{font-family:var(--mono);font-size:18px;letter-spacing:3px;text-transform:uppercase;color:var(--red)}
 .pre .pn p{margin:0;font-size:22px;line-height:1.32;color:#D5DAE4}
@@ -197,7 +197,7 @@ body.idle #fs{opacity:0;pointer-events:none}
   const PRE=['Cidade Nova','São Francisco do Sul','São João Batista'];
   const fill=(id,arr,d0)=>{$(id).innerHTML=arr.map((n,i)=>`<div class="unit a" style="--d:${d0+i*40}">${n}</div>`).join('');};
   fill('uTodas',TODAS,450);fill('uPrem',PREM,560);fill('uPre',PRE,680);
-  $('uPre').insertAdjacentHTML('beforeend','<div class="bomb a" style="--d:800"><span class="bn">Bombinhas</span><span class="bp"><i>FIT</i> 12x R$ 89,90</span><span class="bp"><i>VIP</i> 12x R$ 109,90</span></div>');
+  $('uPre').insertAdjacentHTML('beforeend','<div class="bomb a" style="--d:800"><span class="bn">Bombinhas</span><span class="bp"><i>FIT</i> 12x R$ 99,90</span><span class="bp"><i>VIP</i> 12x R$ 119,90</span></div>');
 
   // relógio e data (horário de Brasília)
   const fT=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'});
