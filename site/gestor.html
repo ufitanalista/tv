@@ -73,7 +73,9 @@ body.r #tv{display:block}
 .barra span{position:relative;line-height:30px;padding-left:10px;font-weight:700;font-size:13.5px;text-shadow:0 1px 2px #000}
 .mini{color:var(--texto2);font-size:13px;white-space:nowrap}
 .alerta{border-left:4px solid var(--medio);background:var(--cartao2);border-radius:8px;padding:8px 10px;margin-bottom:8px;display:flex;flex-direction:column;gap:2px}
-.alerta.alto{border-left-color:var(--ruim)}.alerta span{color:var(--texto2);font-size:13px}
+.alerta.alto{border-left-color:var(--ruim)}
+.badge{display:inline-block;min-width:18px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--ruim);color:#fff;font-size:12px;line-height:18px;text-align:center}.badge:empty{display:none}
+.alerta.saida{border-left-color:var(--ruim);background:#d03b3b1f;cursor:pointer}.alerta span{color:var(--texto2);font-size:13px}
 .venda{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--linha);font-size:14px}
 .venda span{color:var(--texto2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.venda em{font-style:normal;font-weight:700;text-align:right}.venda small{display:block;color:var(--texto3);font-weight:400;font-size:12px}
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;height:190px;align-items:end}
@@ -102,6 +104,7 @@ input.busca{background:var(--cartao2);border:1px solid var(--linha);border-radiu
     <button role="tab" data-aba="vendas">Vendas e conversão</button>
     <button role="tab" data-aba="links">Links de pagamento</button>
     <button role="tab" data-aba="conferencia">Conferência com o EVO</button>
+    <button role="tab" data-aba="saidas">Saíram do painel <b class="badge" id="nSaidas"></b></button>
     <button role="tab" data-aba="balcao">Links do Balcão</button>
     <a class="menu" href="./#menu">menu</a>
   </div>
@@ -219,6 +222,7 @@ function telaResumo() {
   }).join('') || '<div class="vazio">Ninguém vendeu nem atendeu ainda hoje.</div>';
 
   var alertas = [];
+  saidasRecentes(48).forEach(function (i) { alertas.push({ n: 'alto', t: 'Saiu do painel · ' + i.operador, d: i.cliente + ' (venda ' + i.id + ') · ' + resumoSaida(i), a: 'saidas' }); });
   (conf.itens || []).forEach(function (i) { alertas.push({ n: 'alto', t: (TIPOS[i.tipo] || i.tipo) + ' · ' + i.operador, d: i.cliente + ' (venda ' + i.id + ')', a: 'conferencia' }); });
   (G.avisos || []).forEach(function (a) { alertas.push({ n: a.nivel, t: a.titulo + ' · ' + a.operador, d: a.detalhe, a: a.origem === 'ligacoes' ? 'ligacoes' : '' }); });
   alertas.sort(function (a, b) { return (a.n === 'alto' ? 0 : 1) - (b.n === 'alto' ? 0 : 1); });
@@ -385,6 +389,35 @@ function telaConferencia() {
     '<p class="legenda">Antes de apontar, o cliente é procurado no EVO pelo código e pelo nome completo em todas as unidades (o código muda quando a oportunidade vira aluno). Só aponta: essas vendas continuam contando na TV e na comissão até alguém corrigir no EVO ou nos ajustes. Conferido em ' + dataHora(C.em) + '.</p></div>' + conferidas;
 }
 
+// ---------------- Saíram do painel (pedido de 11/12/2026) ----------------
+function saidasRecentes(h) {
+  var S = G.saidas, lim = Date.now() - h * 3600e3;
+  return ((S && S.itens) || []).filter(function (i) { return new Date(i.saiuEm).getTime() >= lim; });
+}
+function resumoSaida(i) {
+  if (i.motivo === 'trocou') return 'passou para ' + (i.para || 'outra pessoa');
+  if (i.nova) return 'apagada · venda nova ' + i.nova.id + ' de ' + i.nova.quem + (i.nova.pago ? ' (paga)' : ' (sem pagamento)');
+  return 'apagada no EVO, sem venda nova para o cliente';
+}
+function telaSaidas() {
+  var S = G.saidas;
+  if (!S) return '<div class="c vazio">O acompanhamento começa na próxima coleta: a partir dela, toda venda ou link do time que sumir do painel aparece aqui.</div>';
+  var it = S.itens || [], tomadas = it.filter(function (i) { return (i.motivo === 'trocou') || (i.nova && !i.nova.doTime); }).length;
+  var linhas = it.map(function (i) {
+    var oque = i.motivo === 'trocou' ? '<span class="tag no">Passou para outra pessoa</span><div class="sub">agora no nome de <b>' + esc(i.para || '?') + '</b></div>'
+      : '<span class="tag no">Apagada no EVO</span>';
+    var nova = i.nova ? ('<b>' + esc(i.nova.id) + '</b> · ' + esc(i.nova.quem) + (i.nova.doTime ? '' : ' <span class="tag no">fora do time</span>') +
+      '<div class="sub">' + dataHora(i.nova.data) + ' · ' + brl(i.nova.valor) + ' · ' + (i.nova.pago ? '<span class="tag ok">paga</span>' : '<span class="tag at">sem pagamento</span>') + '</div>')
+      : (i.motivo === 'trocou' ? '—' : '<span class="sub">nenhuma venda nova para o cliente</span>');
+    return '<tr><td>' + dataHora(i.saiuEm) + '</td><td class="nome">' + esc(i.operador) + '</td><td>' + esc(i.cliente) + '<div class="sub">' + esc(i.unidade) + '</div></td><td>' + esc(i.plano) +
+      '</td><td class="n">' + brl(i.valor) + '<div class="sub">venda ' + esc(i.id) + '</div></td><td>' + (i.pago ? '<span class="tag ok">paga</span>' : '<span class="tag at">link</span>') + '</td><td>' + oque + '</td><td>' + nova + '</td></tr>';
+  }).join('') || '<tr><td colspan="8" class="vazio">Nenhuma venda do time saiu do painel nos últimos 30 dias. 👌</td></tr>';
+  return '<div class="kpis">' + k('Saíram do painel', it.length, 'últimos 30 dias') + k('Últimas 24 h', saidasRecentes(24).length, '') +
+    k('Foram para fora do time', tomadas, 'venda nova de outra pessoa ou crédito trocado') + k('Acompanhadas', S.registradas || 0, 'vendas e links do time sendo vigiados') + '</div>' +
+    '<div class="c rolar"><h2>Vendas e links do time que saíram do painel</h2><table><thead><tr><th>Saiu em</th><th>Consultor</th><th>Cliente</th><th>Plano</th><th class="n">Valor</th><th>Era</th><th>O que houve</th><th>Venda nova do cliente</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+    '<p class="legenda">O painel guarda toda venda e link do time que já mostrou. Quando um some, ele confere no EVO se foi apagado ou se o vendedor/comissionado mudou, e procura o mesmo cliente (código ou nome) em todas as unidades para mostrar quem ficou com a venda nova. Vendas dos últimos ' + (S.dias || 7) + ' dias são conferidas de novo no EVO a cada 30 min. Conferido em ' + dataHora(S.em) + '.</p></div>';
+}
+
 // ---------------- Links do Balcão ----------------
 function telaBalcao() {
   if (!B) return avisoTV('Os links do Balcão');
@@ -417,7 +450,8 @@ function desenhar() {
   if (r && !fr.getAttribute('src')) { fr.addEventListener('load', mandarOntem); fr.setAttribute('src', 'tv2.html#crm'); }
   mandarOntem();
   document.querySelectorAll('.abas button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.aba === aba); });
-  var t = { resumo: telaResumo, ligacoes: telaLigacoes, vendas: telaVendas, links: telaLinks, conferencia: telaConferencia, balcao: telaBalcao }[aba] || telaResumo;
+  var t = { resumo: telaResumo, ligacoes: telaLigacoes, vendas: telaVendas, links: telaLinks, conferencia: telaConferencia, saidas: telaSaidas, balcao: telaBalcao }[aba] || telaResumo;
+  var nb = document.getElementById('nSaidas'); if (nb) nb.textContent = saidasRecentes(24).length || '';
   document.getElementById('conteudo').innerHTML = (aba === 'resumo' && !D) ? avisoTV('O resumo de vendas') + telaLigacoes() : t();
   document.getElementById('info').innerHTML = 'Gestão atualizada às ' + hora(G.atualizadoEm) + (D ? ' · vendas às ' + hora(D.atualizadoEm) : '') + '<br><a href="./#menu">menu</a>';
   document.getElementById('erros').innerHTML = (G.erros || []).map(function (e) { return '<div class="erro">' + esc(e) + '</div>'; }).join('');
