@@ -68,6 +68,7 @@ def main(saida):
     repetir(dados)
     # vendas para comissão (aba Período da TV 2): arquivo à parte, criptografado com a chave do DP
     dp = dados.pop('_dp', None)
+    saidas_painel = dados.pop('_saidas', None)  # só o Painel do Gestor vê
     if dp:
         with open(os.path.join(saida, 'dp.json'), 'w', encoding='utf-8') as f:
             json.dump(dp, f, ensure_ascii=False)
@@ -77,7 +78,7 @@ def main(saida):
     print('TVs ok —', coletor_core.resumo(dados), flush=True)
     convenios(saida, guarda, cred_evo)
     financeiro(saida, guarda, cred_evo)
-    gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo)
+    gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo, saidas_painel)
     relatorio(saida, guarda, cred_evo, dp)
 
 
@@ -95,7 +96,7 @@ def relatorio(saida, guarda, cred_evo, dp):
         print('ERRO no relatório de vendas:', type(e).__name__, str(e)[:200], flush=True)
 
 
-def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None):
+def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None, saidas_painel=None):
     """Painel da Gestão (gestao.json → gestao.enc, senha da gestão) e "Minha comissão" de cada consultor
     (ops/op-xxxx.json → .enc, cada um com a senha do consultor). Erro aqui nunca derruba as TVs."""
     hoje = datetime.now(coletor_core.BRT).date()
@@ -132,6 +133,9 @@ def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None):
             except Exception as e:
                 g['erros'].append('Conferência com o EVO falhou: ' + type(e).__name__)
                 print('ERRO na conferência:', type(e).__name__, str(e)[:200], flush=True)
+        if saidas_painel is not None:
+            g['saidas'] = saidas_painel
+            print('saídas do painel ok —', len(saidas_painel['itens']), 'nos últimos 30 dias,', saidas_painel['registradas'], 'vendas acompanhadas', flush=True)
         with open(os.path.join(saida, 'gestao.json'), 'w', encoding='utf-8') as f:
             json.dump(g, f, ensure_ascii=False)
         atendimento = coletor_gestao.para_consultor(g)

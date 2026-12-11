@@ -262,8 +262,10 @@ def resumir(vendas, ids):
                          key=lambda x: x.get('dueDate') or '')
         if boletos:
             valor = valor - sum(x.get('ammount') or 0 for x in boletos) + (boletos[0].get('ammount') or 0)
+        cods = [f'{pref}{val}' for campo, pref in (('idMember', 'm'), ('idProspect', 'p'))
+                for val in [s.get(campo) or (s.get('member') or {}).get(campo) or (s.get('prospect') or {}).get(campo)] if val]
         r.append({
-            'id': s['idSale'], 'idEmployee': quem, 'idBranch': s.get('idBranch'),
+            'id': s['idSale'], 'idEmployee': quem, 'idBranch': s.get('idBranch'), 'cods': cods,
             'valor': round(valor, 2), 'plano': plano,
             'cliente': nome_cliente(s), 'venda': venda + '-03:00',
             # link de cobrança que passou do vencimento sem pagamento (status 4 no EVO)
@@ -616,6 +618,11 @@ def coletar(cred_evo, cred_gv, guarda):
         discador = (guarda.ler('dias_gv') or {}).get('dias', {})
     dados['_dp'] = dict(dados_dp(historico, discador, ops_csv), historicoDesde=HISTORICO_DESDE,
                         historicoFaltamDias=hist_faltam, atualizadoEm=dados['atualizadoEm'])
+    try:  # vendas do time que saíram do painel (apagadas ou passadas para outra pessoa) — pedido de 11/12/2026
+        import saidas
+        dados['_saidas'] = saidas.atualizar(get, guarda, list(todas.values()), nome_por_id, unidades, aj)
+    except Exception as e:  # não derruba as TVs
+        print('saídas do painel indisponíveis:', type(e).__name__, str(e)[:200])
     try:
         dados['tvUnidades'] = coletar_unidades(get)
     except Exception as e:  # não derruba as outras TVs
