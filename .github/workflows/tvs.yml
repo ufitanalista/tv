@@ -76,6 +76,8 @@ jobs:
           test -f /tmp/ufit/saida/dados.json || { echo "coleta falhou: o site anterior continua no ar"; exit 1; }
           mkdir -p public
           cp -r site/. public/
+          # Balcão: tira quem saiu do time e troca links (lista no próprio ferramentas/ajustar_balcao.js), sem precisar do PC
+          node ferramentas/ajustar_balcao.js public/balcao.enc
           node ferramentas/cripto.js cifrar CHAVE_TV /tmp/ufit/saida/dados.json public/dados.enc
           # aba Período da TV 2 (comissão): só abre com a senha do DP
           if [ -n "$CHAVE_DP" ] && [ -f /tmp/ufit/saida/dp.json ]; then
