@@ -13,7 +13,7 @@ const arq = process.argv[2];
 const k = Buffer.from(process.env.CHAVE_TV || '', 'base64url');
 if (k.length !== 32) { console.log('ajustar_balcao: sem CHAVE_TV, nada feito'); process.exit(0); }
 const aj = {
-  remover: ['matheus', 'leticia', 'alana', 'ana'],   // saíram do time (14/12/2026)
+  remover: ['matheus', 'leticia', 'alana', 'ana', 'renato'],   // saíram do time (14/12/2026; renato 15/12)
   links: {},
 };
 
