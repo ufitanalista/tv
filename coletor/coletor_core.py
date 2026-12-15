@@ -32,9 +32,25 @@ def norm(s):
     return ''.join(c for c in unicodedata.normalize('NFD', s or '') if unicodedata.category(c) != 'Mn').lower().strip()
 
 
+# Saíram do time (14/12/2026): somem de todas as telas (TVs, ranking, gestão, relatórios, comissão, Balcão).
+# Vale o primeiro nome em qualquer coluna de nome de operadores.csv. Para voltar alguém, é só tirar daqui.
+SAIRAM = {'matheus', 'leticia', 'alana', 'ana'}
+
+
+def saiu(linha):
+    return any(norm((linha.get(c) or '').split(' ')[0] if (linha.get(c) or '').strip() else '') in SAIRAM
+               for c in ('nome', 'nome_govoice', 'nome_evo'))
+
+
 def ler_csv(nome):
     with open(os.path.join(PASTA, nome), encoding='utf-8-sig') as f:
-        return list(csv.DictReader(f, delimiter=';'))
+        linhas = list(csv.DictReader(f, delimiter=';'))
+    if nome == 'operadores.csv':
+        fora = [l for l in linhas if saiu(l)]
+        if fora:
+            print(f'operadores.csv: {len(fora)} fora do time (SAIRAM) não entram')
+        linhas = [l for l in linhas if not saiu(l)]
+    return linhas
 
 
 def http_json(url, headers, corpo=None, metodo='GET'):
