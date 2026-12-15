@@ -130,7 +130,17 @@
     });
   }
 
+  // data-aberto="arquivo.json": a página abre sem a senha das TVs (Balcão, 15/12/2026). O arquivo é publicado aberto;
+  // se não chegar, cai no caminho normal (com a senha guardada).
+  var ABERTO = eu.getAttribute('data-aberto');
   function iniciar() {
+    if (ABERTO) {
+      fetch(variar(ABERTO), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) { window[VAR] = d; rodarApp(); })
+        .catch(function () { ABERTO = null; iniciar(); });
+      return;
+    }
     if (!k && !SAL) { irParaEntrada(); return; }
     if (!window.crypto || !crypto.subtle) { aviso('Este navegador não abre os dados protegidos. Use outro navegador ou atualize a TV.'); return; }
     if (!k) { pedirSenha(''); return; }
