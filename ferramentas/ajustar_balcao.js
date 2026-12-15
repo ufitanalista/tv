@@ -35,4 +35,9 @@ for (const u of B.unidades || []) {
 
 const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', k, iv);
 fs.writeFileSync(arq, Buffer.concat([iv, c.update(Buffer.from(JSON.stringify(B))), c.final(), c.getAuthTag()]));
+// Balcão sem a senha das TVs (15/12/2026): a mesma versão vai aberta em balcao-aberto.json, que a página lê direto.
+// Só o que o consultor vê no Balcão (unidades, planos, preços, links de venda); sem o código EVO dos consultores.
+// "Minha comissão" continua fechada com a senha de cada um (op-*.enc).
+const aberto = Object.assign({}, B, { operadores: (B.operadores || []).map(o => ({ chave: o.chave, nome: o.nome })) });
+fs.writeFileSync(require('path').join(require('path').dirname(arq), 'balcao-aberto.json'), JSON.stringify(aberto));
 console.log(`Balcão ajustado: consultores ${antes} → ${B.operadores.length}, links retirados ${tirados}, links trocados ${trocados}`);
