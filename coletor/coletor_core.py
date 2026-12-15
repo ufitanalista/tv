@@ -34,7 +34,7 @@ def norm(s):
 
 # Saíram do time (14/12/2026): somem de todas as telas (TVs, ranking, gestão, relatórios, comissão, Balcão).
 # Vale o primeiro nome em qualquer coluna de nome de operadores.csv. Para voltar alguém, é só tirar daqui.
-SAIRAM = {'matheus', 'leticia', 'alana', 'ana'}
+SAIRAM = {'matheus', 'leticia', 'alana', 'ana', 'renato'}  # renato: 15/12/2026
 
 
 def saiu(linha):

@@ -460,7 +460,7 @@ function vendedoresSec(l) {
     'Quadradinhos = cada dia útil do mês na cor da faixa do dia: vermelho abaixo da M1, bronze M1, prata M2, ouro M3, diamante SM (hoje fica cinza até bater a M1).</p></div>';
 }
 // só os consultores do call center (pedido de 01/12/2026)
-var CONSULTORES = ['Marcus', 'Natalia', 'Felipe', 'Renato'];  // Matheus saiu em 14/12/2026
+var CONSULTORES = ['Marcus', 'Natalia', 'Felipe'];  // Matheus saiu em 14/12/2026, Renato em 15/12
 function vendedores() {
   var l = R.vendas.filter(function (v) { return dataDe(v).slice(0, 7) === est.mes && CONSULTORES.indexOf(String(v.operador || '').split(' ')[0]) >= 0; });
   if (!l.length) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
