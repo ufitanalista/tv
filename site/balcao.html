@@ -692,7 +692,9 @@ function renderLogado() {
 // A sessão fica só nesta aba (sessionStorage): fechou o navegador ou clicou em Sair, pede de novo.
 // No PC (sem cripto.js) continua a escolha simples "Quem está atendendo?", sem desempenho.
 // Regra (18/11/2026): faixa POR DIA pelas vendas pagas no dia — M1 3 (R$ 2/venda) · M2 5 (R$ 5) · M3 7 (R$ 7) · SM 10 (R$ 10).
-const LOGIN = !!window.UFIT_MINHA_COMISSAO;
+// 15/12/2026: sem senha pessoal — o consultor só clica no nome (como no PC). A aba de desempenho/comissão sai do Balcão.
+const LOGIN = false;
+try { sessionStorage.removeItem("painel-sessao"); } catch (e) {}
 const DESEMPENHO_ON = LOGIN || location.hash === "#comissao";
 let vista = "unidade", meusDados = null, desAba = 0, diaAberto = null, escolhido = null;
 function sessao(v) {
