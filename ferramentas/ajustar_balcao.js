@@ -14,7 +14,7 @@ const k = Buffer.from(process.env.CHAVE_TV || '', 'base64url');
 if (k.length !== 32) { console.log('ajustar_balcao: sem CHAVE_TV, nada feito'); process.exit(0); }
 const aj = {
   remover: ['matheus', 'leticia', 'alana', 'ana', 'renato'],   // saíram do time (14/12/2026; renato 15/12)
-  links: { '48': { felipe: 'MEZJ68FhS3OdGLkm9FWf2A%5BEQUAL%5D%5BEQUAL%5D' } },   // São Francisco do Sul: página CALLCENTER - FELIPE (15/12)
+  links: {},
 };
 
 const buf = fs.readFileSync(arq);
@@ -33,67 +33,114 @@ for (const u of B.unidades || []) {
   for (const [c, cod] of Object.entries(novos)) if (!sai.has(c) && u.paginas[c] !== cod) { u.paginas[c] = cod; trocados++; }
 }
 
-// ---- planos com o que está no EVO agora (coletor/balcao_evo.py grava o arquivo durante a coleta) — 15/12/2026
-// Para cada plano do Balcão: confere se o contrato ainda é do mesmo tipo (FIT/VIP, recorrente/semestral/anual/
-// renovação, com ou sem lote); se o EVO trocou o contrato, procura o certo; puxa preço, matrícula, promoção e nome.
-// Voucher vencido ou que não vale mais para o contrato sai do link. Plano que não existe mais na unidade sai do Balcão.
+// ---- links: apaga todos e coloca os do EVO (15/12/2026) ----------------------------------------------------------
+// ferramentas/balcao-links-evo.txt = página CALLCENTER de cada consultor em cada unidade, lida no EVO
+// (Administrativo › Página de vendas). Formato: unidade:natalia,marcus,felipe;...  Marcus: "CALLCENTER - MARCUS".
+const ORDEM = ['natalia', 'marcus', 'felipe'];
+const LINKS_EVO = {};
+for (const parte of fs.readFileSync(require('path').join(__dirname, 'balcao-links-evo.txt'), 'utf8').trim().split(';')) {
+  const [id, lista] = parte.split(':');
+  LINKS_EVO[id] = Object.fromEntries(lista.split(',').map((c, i) => [ORDEM[i], c]).filter(([, c]) => c));
+}
+let nLinks = 0;
+for (const u of B.unidades || []) { u.paginas = Object.assign({}, LINKS_EVO[String(u.idBranch)] || {}); nLinks += Object.keys(u.paginas).length; }
+console.log(`Balcão: links antigos apagados, ${nLinks} links do EVO (Natalia, Marcus, Felipe)`);
+
+// ---- planos exatamente como no site do EVO (15/12/2026) --------------------------------------------------------
+// SITE: os planos que o site do EVO de cada unidade oferece, na ordem do site (lidos em 15/12/2026 nas páginas
+// CALLCENTER). Cada item: [nome no EVO, 'm' = mensal ou nº de parcelas, valor de referência (total ou mensal)].
+// A cada publicação o contrato (código), preço, matrícula e promoção vêm do EVO (coletor/balcao_evo.py): o nome acha
+// o contrato; o valor de referência só desempata quando há dois contratos com o mesmo nome. Vouchers: só os válidos
+// no EVO, e só para o contrato em que valem. Sem textos fixos (condição/benefícios).
+const R = (n, t, v) => [n, t, v];
+const PADRAO = (av, af, sf, sv, rf, kids, rnv, rnf, extra) => [R('ANUAL VIP', 12, av * 12), R('SEMESTRAL FIT', 6, sf * 6), R('SEMESTRAL VIP', 6, sv * 6),
+  R('RECORRENTE FIT', 'm', rf), ...(rnv ? [R('PLANO VIP ANUAL - RENOVAÇÃO', 13, rnv * 13)] : []), ...(rnf ? [R('PLANO FIT ANUAL - RENOVAÇÃO', rnf[1], rnf[0] * rnf[1])] : []),
+  R('PLANO BASIC', 'm', 99.9), kids, ...(extra || []), R('ANUAL FIT', 12, af * 12)];
+const K150 = R('FUNCIONAL KIDS', 'm', 150), K89 = R('FUNCIONAL KIDS', 1, 89.9), K150x1 = R('FUNCIONAL KIDS', 1, 150);
+const SITE = {
+  30: PADRAO(169.9, 149.9, 169.9, 189.9, 139.9, K89, 101.45, [92.22, 13]),
+  34: PADRAO(169.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  26: PADRAO(169.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  27: PADRAO(169.9, 149.9, 159.9, 179.9, 139.9, K150, 101.45, [92.22, 13]),
+  25: PADRAO(169.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  38: PADRAO(169.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  13: [R('SEMESTRAL FIT', 6, 1019.4), R('SEMESTRAL VIP', 6, 1139.4), R('ANUAL VIP', 12, 2158.8), R('RECORRENTE FIT', 'm', 139.9), R('PLANO BASIC', 'm', 99.9),
+       K150x1, R('ANUAL VIP - RENOVAÇÃO', 13, 1318.85), R('ANUAL FIT - RENOVAÇÃO', 13, 1198.86), R('ANUAL FIT', 12, 1798.8)],
+  16: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  18: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K89, 101.45, [99.9, 12]),
+  29: PADRAO(179.9, 169.9, 169.9, 189.9, 139.9, K150x1, 101.45, [92.22, 13]),
+  32: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  33: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  35: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  36: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K89, 101.45, [92.22, 13]),
+  37: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  40: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
+  42: PADRAO(179.9, 169.9, 169.9, 189.9, 139.9, K150, null, null),
+  41: [R('SEMESTRAL FIT', 6, 1199.4), R('SEMESTRAL VIP', 6, 1319.4), R('RECORRENTE FIT', 'm', 169.9), R('RECORRENTE VIP', 'm', 199.9), R('ANUAL VIP', 12, 2398.8),
+       R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 1318.85), R('PLANO BASIC', 'm', 99.9), K89, R('ANUAL FIT', 12, 2038.8)],
+  28: [R('SEMESTRAL FIT', 6, 1199.4), R('SEMESTRAL VIP', 6, 1319.4), R('RECORRENTE FIT', 'm', 169.9), R('RECORRENTE VIP', 'm', 199.9), R('PLANO VIP ANUAL - RENOVAÇÃO', 13, 1558.83),
+       R('ANUAL VIP', 12, 2398.8), R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 1318.85), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 2038.8)],
+  44: [R('ANUAL VIP', 12, 1618.68), R('SEMESTRAL FIT', 6, 959.28), R('SEMESTRAL VIP', 6, 1079.28), R('RECORRENTE FIT', 'm', 119.9), R('PLANO VIP ANUAL - RENOVAÇÃO', 13, 1198.86),
+       R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 958.75), R('PLANO BASIC', 'm', 99.9), R('TRIMESTRAL FIT', 1, 389.6), R('PLANO FIT', 'm', 119.9), K89, R('ANUAL FIT', 12, 2038.8)],
+  39: [R('SEMESTRAL FIT', 6, 1199.4), R('SEMESTRAL VIP', 6, 1319.4), R('RECORRENTE FIT', 'm', 169.9), R('RECORRENTE VIP', 'm', 199.9), R('PLANO VIP ANUAL - RENOVAÇÃO', 13, 1558.83),
+       R('ANUAL VIP', 12, 2398.8), R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 1318.85), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 2038.8),
+       R('PLANO VIP ANUAL - RENOVAÇÃO CALL', 13, 1318.85), R('PLANO FIT ANUAL - RENOVAÇÃO CALL', 13, 1078.74)],
+  45: [R('SEMESTRAL FIT', 6, 1199.4), R('SEMESTRAL VIP', 6, 1319.4), R('RECORRENTE FIT', 'm', 169.9), R('RECORRENTE VIP', 'm', 199.9), R('ANUAL VIP', 12, 2398.8),
+       R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 2038.8)],
+  43: [R('ANUAL VIP', 12, 2158.8), R('SEMESTRAL FIT', 6, 1019.4), R('SEMESTRAL VIP', 6, 1139.4), R('RECORRENTE FIT', 'm', 139.9), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 2038.8)],
+  47: [R('ANUAL VIP', 12, 2158.8), R('SEMESTRAL FIT', 6, 1019.4), R('SEMESTRAL VIP', 6, 1139.4), R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 169.9),
+       R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 2038.8)],
+  49: [R('PLANO ANUAL', 12, 1318.8), R('PLANO VIP - ANUAL CARTÃO', 12, 1558.8), R('ANUAL VIP', 12, 2158.8), R('SEMESTRAL FIT', 6, 1019.4), R('SEMESTRAL VIP', 6, 1139.4),
+       R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 169.9), R('ANUAL VIP - LOTE 1', 12, 1198.8), R('PLANO FIT RECORRENTE', 'm', 139.9), R('ANUAL FIT - LOTE 1', 12, 948),
+       R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 1798.8)],
+  46: [R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('ANUAL VIP', 12, 2158.8), R('SEMESTRAL FIT', 6, 1019.4), R('SEMESTRAL VIP', 6, 1139.4),
+       R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 169.9), R('ANUAL FIT - LOTE 3', 12, 1198.8), R('ANUAL VIP - LOTE 3', 12, 1438.8), R('PLANO BASIC', 'm', 99.9), K89,
+       R('ANUAL FIT', 12, 1798.8)],
+  51: [R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('ANUAL FIT - LOTE 1', 12, 958.8), R('ANUAL VIP - LOTE 1', 12, 1198.8), R('ANUAL VIP', 12, 1558.8),
+       R('SEMESTRAL FIT', 6, 719.4), R('SEMESTRAL VIP', 6, 839.4), R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 179.9), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 1318.8)],
+  48: [R('ANUAL FIT - LOTE 1', 12, 958.8), R('ANUAL VIP - LOTE 1', 12, 1198.8), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('PLANO VIP - ANUAL CARTÃO', 12, 1558.8),
+       R('PLANO VIP + NUTRI - RECORRENTE', 'm', 179.9), R('PLANO VIP - ON LINE - SDR LOTE 1', 'm', 179.9), R('PLANO VIP ANUAL', 12, 1198.8), R('PLANO ANUAL', 12, 1318.8),
+       R('PLANO FIT RECORRENTE', 'm', 139.9), R('PLANO FIT - ON LINE - SDR LOTE 1', 'm', 139.9), R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 958.75), K150, R('ANUAL FIT', 12, 1798.8)],
+};
 const ARQ_EVO = process.env.BALCAO_EVO || '/tmp/balcao-evo.json';
-const sem = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-const NAO = /KIDS|BASIC|SDR|FUNCIONAL|PERSONAL|TESTE|FAMILIA|DIARIA|CORTESIA|CONVENIO|EMPRESA|PARCEIR|GYMPASS|WELLHUB|TOTALPASS|ESTUDANTE|BOLETO|DCC|TRANSFER|AGREGADO|DEPENDENTE/;
-function tipoNome(n) {
-  n = sem(n);
-  return { linha: /\bVIP\b/.test(n) ? 'VIP' : /\bFIT\b/.test(n) ? 'FIT' : null,
-    tipo: /RENOV/.test(n) ? 'RENOV' : /ANUAL/.test(n) ? 'ANUAL' : /SEMESTRAL/.test(n) ? 'SEMESTRAL' : /RECORRENTE/.test(n) ? 'RECORRENTE' : null,
-    lote: /LOTE\s*\d/.test(n), fora: NAO.test(n) };
-}
-function tipoChave(c) {
-  return { linha: /vip/.test(c) ? 'VIP' : 'FIT',
-    tipo: /renov/.test(c) ? 'RENOV' : /^a(fit|vip)|^anual/.test(c) ? 'ANUAL' : /^sem/.test(c) ? 'SEMESTRAL' : 'RECORRENTE',
-    lote: /lote/.test(c) };
-}
-const combina = (c, nome) => { const a = tipoChave(c), b = tipoNome(nome); return !b.fora && a.linha === b.linha && a.tipo === b.tipo && a.lote === b.lote; };
-const extra = n => (/PIX/.test(sem(n)) ? 1 : 0);
+const sem = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 let evo = null;
 try { evo = JSON.parse(fs.readFileSync(ARQ_EVO, 'utf8')); } catch (e) { console.log('Balcão: sem leitura do EVO desta vez, planos ficam como estão'); }
-const conta = { conferidos: 0, trocados: 0, precos: 0, saiu: 0, vouchersFora: 0 };
-if (evo) for (const u of B.unidades || []) {
-  const e = evo[String(u.idBranch)];
-  if (!e || !(e.contratos || []).length) continue;
-  const porId = Object.fromEntries(e.contratos.map(m => [m.id, m]));
-  const novos = [];
-  for (const pl of u.planos || []) {
-    if (pl.faltando) continue;
-    let m = porId[pl.idMembership];
-    if (!m || !combina(pl.chave, m.nome)) {
-      const cands = e.contratos.filter(x => combina(pl.chave, x.nome)).sort((a, b) => extra(a.nome) - extra(b.nome) || a.nome.length - b.nome.length);
-      m = cands[0];
-      if (!m) { conta.saiu++; continue; }
-      conta.trocados++;
+const conta = { unidades: 0, planos: 0, naoAchados: [], vouchers: 0 };
+if (evo) {
+  const catalogo = {};
+  for (const u of B.unidades || []) {
+    const e = evo[String(u.idBranch)], site = SITE[u.idBranch];
+    if (!e || !(e.contratos || []).length || !site) continue;   // sem leitura do EVO: a unidade fica como estava
+    const planos = [];
+    for (const [nome, tipo, ref] of site) {
+      const cands = e.contratos.filter(m => sem(m.nome) === sem(nome));
+      const m = cands.find(c => Math.abs((c.valor || 0) - ref) < 1.5) || cands.sort((a, b) => b.id - a.id)[0];
+      if (!m) { conta.naoAchados.push(`${u.idBranch}:${nome}`); continue; }
+      const mensal = tipo === 'm';
+      const chave = 'p' + m.id + (/RENOV/.test(sem(m.nome)) ? '_renov' : '');
+      catalogo[chave] = { chave, nome: m.nome, tipo: mensal ? 'recorrente' : 'fidelidade', linha: /\bVIP\b/.test(sem(m.nome)) ? 'VIP' : 'FIT', argumento: '', beneficios: [] };
+      planos.push({ chave, idMembership: m.id, nome: m.nome, valor: m.valor, duracao: mensal ? 0 : tipo, parcelas: mensal ? null : tipo,
+        matricula: m.matricula, promo: mensal ? m.promo : null });
     }
-    conta.conferidos++;
-    const antes = JSON.stringify([pl.idMembership, pl.valor, pl.matricula, pl.promo]);
-    Object.assign(pl, { idMembership: m.id, nome: m.nome, valor: m.valor, duracao: m.duracao, parcelas: m.parcelas, matricula: m.matricula, promo: m.promo });
-    if (JSON.stringify([pl.idMembership, pl.valor, pl.matricula, pl.promo]) !== antes) conta.precos++;
-    novos.push(pl);
+    if (!planos.length) continue;
+    u.planos = planos;
+    conta.unidades++; conta.planos += planos.length;
+    // vouchers válidos no EVO, só nos planos com fidelidade em que valem (no mensal o EVO não diz por quantos meses)
+    u.vouchers = (e.vouchers || []).map(v => {
+      const regras = {};
+      for (const pl of planos) if (pl.duracao && v.ids.includes(pl.idMembership) && v.valor != null)
+        regras[pl.chave] = { tipo: /percent/i.test(v.tipo || '') ? 'percentage' : 'Value', valor: v.valor, meses: null, codigo: v.codigo, expira: v.expira };
+      return { codigo: v.codigo, regras };
+    }).filter(v => Object.keys(v.regras).length);
+    conta.vouchers += u.vouchers.length;
+    u.zero = {}; u.fixo = {}; u.boleto = {}; u.semVoucher = []; u.foco = false;
   }
-  u.planos = novos;
-  // vouchers: só fica o que o EVO diz que está válido e vale para o contrato do plano
-  const vale = (codigo, idM) => (e.vouchers || []).find(v => sem(v.codigo) === sem(codigo) && v.ids.includes(idM));
-  const idDe = Object.fromEntries(novos.map(p => [p.chave, p.idMembership]));
-  const limpa = regras => {
-    for (const [ch, r] of Object.entries(regras || {})) {
-      const v = idDe[ch] && vale(r.codigo, idDe[ch]);
-      if (!v) { delete regras[ch]; conta.vouchersFora++; continue; }
-      if (v.tipo === 'Value' && v.valor != null) r.valor = v.valor;
-      r.expira = v.expira || r.expira;
-    }
-  };
-  for (const v of u.vouchers || []) limpa(v.regras);
-  u.vouchers = (u.vouchers || []).filter(v => Object.keys(v.regras || {}).length);
-  limpa(u.zero); limpa(u.fixo);
+  if (conta.unidades) B.planos = (B.planos || []).concat(Object.values(catalogo).filter(c => !(B.planos || []).some(p => p.chave === c.chave)));
+  B.geradoEm = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).replace(',', '') + ' (EVO)';
+  console.log(`Balcão × EVO: ${conta.unidades} unidades, ${conta.planos} planos com preço do EVO, ${conta.vouchers} vouchers válidos` +
+    (conta.naoAchados.length ? ` | NÃO ACHADOS no EVO: ${conta.naoAchados.join(', ')}` : ''));
 }
-if (evo) console.log(`Balcão × EVO: ${conta.conferidos} planos conferidos, ${conta.trocados} com contrato trocado, ${conta.precos} com preço/contrato atualizado, ${conta.saiu} saíram (não existem mais), ${conta.vouchersFora} vouchers vencidos/fora do contrato retirados`);
-if (evo) B.geradoEm = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).replace(',', '') + ' (EVO)';
 
 const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', k, iv);
 fs.writeFileSync(arq, Buffer.concat([iv, c.update(Buffer.from(JSON.stringify(B))), c.final(), c.getAuthTag()]));
