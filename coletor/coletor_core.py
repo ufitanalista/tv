@@ -639,6 +639,11 @@ def coletar(cred_evo, cred_gv, guarda):
         dados['_saidas'] = saidas.atualizar(get, guarda, list(todas.values()), nome_por_id, unidades, aj)
     except Exception as e:  # não derruba as TVs
         print('saídas do painel indisponíveis:', type(e).__name__, str(e)[:200])
+    try:  # contratos e vouchers do EVO para refazer os planos do Balcão (ferramentas/ajustar_balcao.js) — 15/12/2026
+        import balcao_evo
+        balcao_evo.atualizar(get, guarda, sorted(unidades))
+    except Exception as e:  # o Balcão continua com a última versão
+        print('balcão/EVO indisponível:', type(e).__name__, str(e)[:200])
     try:
         dados['tvUnidades'] = coletar_unidades(get)
     except Exception as e:  # não derruba as outras TVs
