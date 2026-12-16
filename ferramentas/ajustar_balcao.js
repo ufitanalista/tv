@@ -55,8 +55,10 @@ console.log(`Balcão: links antigos apagados, ${nLinks} links do EVO (Natalia, M
 const R = (n, t, v) => [n, t, v];
 const PADRAO = (av, af, sf, sv, rf, kids, rnv, rnf, extra) => [R('ANUAL VIP', 12, av * 12), R('SEMESTRAL FIT', 6, sf * 6), R('SEMESTRAL VIP', 6, sv * 6),
   R('RECORRENTE FIT', 'm', rf), ...(rnv ? [R('PLANO VIP ANUAL - RENOVAÇÃO', 13, rnv * 13)] : []), ...(rnf ? [R('PLANO FIT ANUAL - RENOVAÇÃO', rnf[1], rnf[0] * rnf[1])] : []),
-  R('PLANO BASIC', 'm', 99.9), kids, ...(extra || []), R('ANUAL FIT', 12, af * 12)];
-const K150 = R('FUNCIONAL KIDS', 'm', 150), K89 = R('FUNCIONAL KIDS', 1, 89.9), K150x1 = R('FUNCIONAL KIDS', 1, 150);
+  R('PLANO BASIC', 'm', 99.9), ...(kids ? [kids] : []), ...(extra || []), R('ANUAL FIT', 12, af * 12)];
+// K89: o Funcional Kids de 1x R$ 89,90 é SERVIÇO no EVO, não contrato — não abre por link de checkout ("não disponível para
+// venda online"), então fica fora do Balcão nessas unidades (teste de 16/12/2026).
+const K150 = R('FUNCIONAL KIDS', 'm', 150), K89 = null, K150x1 = R('FUNCIONAL KIDS', 1, 150);
 const SITE = {
   30: PADRAO(169.9, 149.9, 169.9, 189.9, 139.9, K89, 101.45, [92.22, 13]),
   34: PADRAO(169.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
@@ -77,11 +79,11 @@ const SITE = {
   40: PADRAO(179.9, 149.9, 169.9, 189.9, 139.9, K150, 101.45, [92.22, 13]),
   42: PADRAO(179.9, 169.9, 169.9, 189.9, 139.9, K150, null, null),
   41: [R('SEMESTRAL FIT', 6, 1199.4), R('SEMESTRAL VIP', 6, 1319.4), R('RECORRENTE FIT', 'm', 169.9), R('RECORRENTE VIP', 'm', 199.9), R('ANUAL VIP', 12, 2398.8),
-       R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 1318.85), R('PLANO BASIC', 'm', 99.9), K89, R('ANUAL FIT', 12, 2038.8)],
+       R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 1318.85), R('PLANO BASIC', 'm', 99.9), R('ANUAL FIT', 12, 2038.8)],
   28: [R('SEMESTRAL FIT', 6, 1199.4), R('SEMESTRAL VIP', 6, 1319.4), R('RECORRENTE FIT', 'm', 169.9), R('RECORRENTE VIP', 'm', 199.9), R('PLANO VIP ANUAL - RENOVAÇÃO', 13, 1558.83),
        R('ANUAL VIP', 12, 2398.8), R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 1318.85), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 2038.8)],
   44: [R('ANUAL VIP', 12, 1618.68), R('SEMESTRAL FIT', 6, 959.28), R('SEMESTRAL VIP', 6, 1079.28), R('RECORRENTE FIT', 'm', 119.9), R('PLANO VIP ANUAL - RENOVAÇÃO', 13, 1198.86),
-       R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 958.75), R('PLANO BASIC', 'm', 99.9), R('TRIMESTRAL FIT', 1, 389.6), R('PLANO FIT', 'm', 119.9), K89, R('ANUAL FIT', 12, 2038.8)],
+       R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 958.75), R('PLANO BASIC', 'm', 99.9), R('TRIMESTRAL FIT', 1, 389.6), R('PLANO FIT', 'm', 119.9), R('ANUAL FIT', 12, 2038.8)],
   39: [R('SEMESTRAL FIT', 6, 1199.4), R('SEMESTRAL VIP', 6, 1319.4), R('RECORRENTE FIT', 'm', 169.9), R('RECORRENTE VIP', 'm', 199.9), R('PLANO VIP ANUAL - RENOVAÇÃO', 13, 1558.83),
        R('ANUAL VIP', 12, 2398.8), R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 1318.85), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 2038.8),
        R('PLANO VIP ANUAL - RENOVAÇÃO CALL', 13, 1318.85), R('PLANO FIT ANUAL - RENOVAÇÃO CALL', 13, 1078.74)],
@@ -94,7 +96,7 @@ const SITE = {
        R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 169.9), R('ANUAL VIP - LOTE 1', 12, 1198.8), R('PLANO FIT RECORRENTE', 'm', 139.9), R('ANUAL FIT - LOTE 1', 12, 948),
        R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 1798.8)],
   46: [R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('ANUAL VIP', 12, 2158.8), R('SEMESTRAL FIT', 6, 1019.4), R('SEMESTRAL VIP', 6, 1139.4),
-       R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 169.9), R('ANUAL FIT - LOTE 3', 12, 1198.8), R('ANUAL VIP - LOTE 3', 12, 1438.8), R('PLANO BASIC', 'm', 99.9), K89,
+       R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 169.9), R('ANUAL FIT - LOTE 3', 12, 1198.8), R('ANUAL VIP - LOTE 3', 12, 1438.8), R('PLANO BASIC', 'm', 99.9),
        R('ANUAL FIT', 12, 1798.8)],
   51: [R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('ANUAL FIT - LOTE 1', 12, 958.8), R('ANUAL VIP - LOTE 1', 12, 1198.8), R('ANUAL VIP', 12, 1558.8),
        R('SEMESTRAL FIT', 6, 719.4), R('SEMESTRAL VIP', 6, 839.4), R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 179.9), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 1318.8)],
@@ -102,6 +104,15 @@ const SITE = {
        R('PLANO VIP + NUTRI - RECORRENTE', 'm', 179.9), R('PLANO VIP - ON LINE - SDR LOTE 1', 'm', 179.9), R('PLANO VIP ANUAL', 12, 1198.8), R('PLANO ANUAL', 12, 1318.8),
        R('PLANO FIT RECORRENTE', 'm', 139.9), R('PLANO FIT - ON LINE - SDR LOTE 1', 'm', 139.9), R('PLANO FIT ANUAL - RENOVAÇÃO', 13, 958.75), K150, R('ANUAL FIT', 12, 1798.8)],
 };
+// Vouchers da campanha (16/12/2026), já no link e no preço do cartão: UBLACK no Anual FIT, ANUAL no Anual VIP e
+// SEMESTRAL no Semestral FIT/VIP. O EVO não informa esses vouchers na consulta que o GitHub usa, então o desconto de
+// cada unidade veio do teste no checkout (16/12/2026). null = o voucher não vale nessa unidade.
+const VOUCHER_PLANO = { 'ANUAL FIT': 'UBLACK', 'ANUAL VIP': 'ANUAL', 'SEMESTRAL FIT': 'SEMESTRAL', 'SEMESTRAL VIP': 'SEMESTRAL' };
+const DESC_PADRAO = { UBLACK: 720, ANUAL: 600, SEMESTRAL: 300 };
+const DESC_UNIDADE = { 25: { SEMESTRAL: 360 }, 26: { SEMESTRAL: 360 }, 30: { SEMESTRAL: 360 }, 34: { SEMESTRAL: 360 }, 38: { SEMESTRAL: 360 },
+  27: { SEMESTRAL: null }, 48: { UBLACK: 600 } };
+const descDe = (id, cod) => { const u = DESC_UNIDADE[id] || {}; return cod in u ? u[cod] : DESC_PADRAO[cod]; };
+
 const ARQ_EVO = process.env.BALCAO_EVO || '/tmp/balcao-evo.json';
 const sem = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
 let evo = null;
@@ -135,10 +146,14 @@ if (evo) {
     }).filter(v => Object.keys(v.regras).length);
     conta.vouchers += u.vouchers.length;
     u.zero = {}; u.fixo = {}; u.boleto = {}; u.semVoucher = []; u.foco = false;
+    for (const pl of planos) {
+      const cod = VOUCHER_PLANO[sem(pl.nome)], d = cod && descDe(u.idBranch, cod);
+      if (d) { u.fixo[pl.chave] = { tipo: 'Value', valor: d, meses: null, codigo: cod, expira: '' }; conta.fixos = (conta.fixos || 0) + 1; }
+    }
   }
   if (conta.unidades) B.planos = (B.planos || []).concat(Object.values(catalogo).filter(c => !(B.planos || []).some(p => p.chave === c.chave)));
   B.geradoEm = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }).replace(',', '') + ' (EVO)';
-  console.log(`Balcão × EVO: ${conta.unidades} unidades, ${conta.planos} planos com preço do EVO, ${conta.vouchers} vouchers válidos` +
+  console.log(`Balcão × EVO: ${conta.unidades} unidades, ${conta.planos} planos com preço do EVO, ${conta.vouchers} vouchers válidos, ${conta.fixos || 0} planos com voucher da campanha` +
     (conta.naoAchados.length ? ` | NÃO ACHADOS no EVO: ${conta.naoAchados.join(', ')}` : ''));
 }
 
