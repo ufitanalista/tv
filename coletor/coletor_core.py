@@ -224,6 +224,9 @@ def coletar_govoice(gv, ops_csv):
 
 
 # ------------------------------------------------------------------ EVO
+SEM_DONO = {}  # vendas lidas nesta coleta que vieram sem comissionado e sem vendedor (alerta, 16/12/2026)
+
+
 def vendas_do_dia(get, dia, ids):
     out, skip = [], 0
     while True:
@@ -231,6 +234,8 @@ def vendas_do_dia(get, dia, ids):
         if not p:
             return out
         out += resumir(p, ids)
+        for v in resumir(p, {None}):  # sem comissionado e sem vendedor (ex.: compra pelo site)
+            SEM_DONO[v['id']] = v
         skip += len(p)
         time.sleep(0.25)
 
@@ -639,6 +644,11 @@ def coletar(cred_evo, cred_gv, guarda):
         dados['_saidas'] = saidas.atualizar(get, guarda, list(todas.values()), nome_por_id, unidades, aj)
     except Exception as e:  # não derruba as TVs
         print('saídas do painel indisponíveis:', type(e).__name__, str(e)[:200])
+    try:  # vendas sem comissionado (alerta no Painel do Gestor) — pedido de 16/12/2026
+        import sem_comissionado
+        dados['_semDono'] = sem_comissionado.atualizar(guarda, list(SEM_DONO.values()), list(todas.values()), nome_por_id, unidades)
+    except Exception as e:  # não derruba as TVs
+        print('vendas sem comissionado indisponíveis:', type(e).__name__, str(e)[:200])
     try:  # contratos e vouchers do EVO para refazer os planos do Balcão (ferramentas/ajustar_balcao.js) — 15/12/2026
         import balcao_evo
         balcao_evo.atualizar(get, guarda, sorted(unidades))
