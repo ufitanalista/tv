@@ -695,7 +695,7 @@ function renderLogado() {
 // 15/12/2026: sem senha pessoal — o consultor só clica no nome (como no PC). A aba de desempenho/comissão sai do Balcão.
 const LOGIN = false;
 try { sessionStorage.removeItem("painel-sessao"); } catch (e) {}
-const DESEMPENHO_ON = LOGIN || location.hash === "#comissao";
+const DESEMPENHO_ON = true;   // 16/12/2026: desempenho volta sem senha (balcao-desempenho.json, sem comissão em R$)
 let vista = "unidade", meusDados = null, desAba = 0, diaAberto = null, escolhido = null;
 function sessao(v) {
   try { if (v === undefined) return JSON.parse(sessionStorage.getItem("painel-sessao") || "null");
@@ -770,6 +770,7 @@ function renderDesempenho() {
   // Comissão, faixas, metas e projeção ficam fora da tela dele (continuam no Painel da Gestão).
   const el = document.getElementById("ficha"), d = meusDados;
   if (!d) { el.innerHTML = `<div class="des"><div class="com-vazio">Carregando seus números…</div></div>`; return; }
+  if (d.vazio) { el.innerHTML = `<div class="des"><div class="com-vazio">Ainda não há números para este consultor.</div></div>`; return; }
   const p = d.periodos[desAba] || d.periodos[0], h = d.hoje || {}, at = d.atendimento || {};
   const atual = desAba === 0;
   const hojeDia = (p.dias || []).find(x => x.dia === h.dia) || { vendas: h.vendas || 0, valor: 0 };
@@ -811,13 +812,20 @@ function renderDesempenho() {
 
 async function carregarMeus() {
   const s = sessao();
-  if (!LOGIN) { meusDados = comissaoExemplo((DADOS.operadores.find(x => x.chave === consultor) || {}).nome || "Operador"); return; }
+  if (!LOGIN) {
+    const nome = (DADOS.operadores.find(x => x.chave === consultor) || {}).nome;
+    try {
+      const todos = await (await fetch("balcao-desempenho.json?t=" + Date.now(), { cache: "no-store" })).json();
+      meusDados = (todos || []).find(d => nomeIgual(d.operador, nome)) || { vazio: true };
+    } catch (e) { meusDados = null; }
+    return;
+  }
   if (!s) return;
   try { const d = await window.UFIT_MINHA_COMISSAO(s.senha); if (d && nomeIgual(d.operador, (DADOS.operadores.find(x => x.chave === s.chave) || {}).nome)) meusDados = d; }
   catch (e) {}
 }
 // os números chegam a cada ~5 min: relê a cada 3 min enquanto estiver logado
-setInterval(async () => { if (LOGIN && sessao()) { await carregarMeus(); if (vista === "desempenho") renderDesempenho(); } }, 180000);
+setInterval(async () => { if (LOGIN ? sessao() : consultor) { await carregarMeus(); if (vista === "desempenho") renderDesempenho(); } }, 180000);
 
 function sair() { sessao(null); meusDados = null; consultor = ""; vista = "unidade"; diaAberto = null; render(); abrirEntrada(); }
 
@@ -839,7 +847,7 @@ function abrirEntrada() {
 }
 
 function entrar(chave) {
-  consultor = chave; guardar("painel-consultor", consultor);
+  consultor = chave; guardar("painel-consultor", consultor); meusDados = null;
   document.getElementById("entrada").hidden = true;
   render();
 }

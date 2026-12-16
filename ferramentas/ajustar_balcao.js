@@ -128,13 +128,22 @@ if (evo) {
       const cands = e.contratos.filter(m => sem(m.nome) === sem(nome));
       const m = cands.find(c => Math.abs((c.valor || 0) - ref) < 1.5) || cands.sort((a, b) => b.id - a.id)[0];
       if (!m) { conta.naoAchados.push(`${u.idBranch}:${nome}`); continue; }
+      if (/FUNCIONAL KIDS/.test(sem(m.nome))) continue;   // 16/12/2026: Kids é vendido direto no EVO, sem link no Balcão
       const mensal = tipo === 'm';
       const chave = 'p' + m.id + (/RENOV/.test(sem(m.nome)) ? '_renov' : '');
       catalogo[chave] = { chave, nome: m.nome, tipo: mensal ? 'recorrente' : 'fidelidade', linha: /\bVIP\b/.test(sem(m.nome)) ? 'VIP' : 'FIT', argumento: '', beneficios: [] };
-      planos.push({ chave, idMembership: m.id, nome: m.nome, valor: m.valor, duracao: mensal ? 0 : tipo, parcelas: mensal ? null : tipo,
+      const n = mensal ? 0 : (tipo === 13 ? 12 : tipo);   // 16/12/2026: renovação em 13x aparece em 12x para o consultor
+      planos.push({ chave, idMembership: m.id, nome: m.nome, valor: m.valor, duracao: n, parcelas: mensal ? null : n,
         matricula: m.matricula, promo: mensal ? m.promo : null });
     }
     if (!planos.length) continue;
+    // 16/12/2026: Anual FIT e Anual VIP lado a lado, FIT primeiro (vale também para os de lote: "ANUAL FIT - LOTE 1" + "ANUAL VIP - LOTE 1")
+    for (const vip of planos.filter(p => /^ANUAL VIP\b/.test(sem(p.nome)))) {
+      const fit = planos.find(p => sem(p.nome) === sem(vip.nome).replace(/^ANUAL VIP/, 'ANUAL FIT'));
+      if (!fit) continue;
+      planos.splice(planos.indexOf(fit), 1);
+      planos.splice(planos.indexOf(vip), 0, fit);
+    }
     u.planos = planos;
     conta.unidades++; conta.planos += planos.length;
     // vouchers válidos no EVO, só nos planos com fidelidade em que valem (no mensal o EVO não diz por quantos meses)

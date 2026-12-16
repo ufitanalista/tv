@@ -149,6 +149,18 @@ def gestao_e_comissao(saida, guarda, cred_gv, dados, dp, cred_evo=None, saidas_p
                 chaves = json.load(f)
             n = comissao_ops.gravar_todos(dp, chaves, os.path.join(saida, 'ops'), hoje, dados['atualizadoEm'], atendimento)
             print('minha comissão ok —', n, 'consultores', flush=True)
+            # 16/12/2026: Balcão sem senha — desempenho aberto (vendas, faturamento, conversas), SEM comissão em R$,
+            # e do cliente só o primeiro nome. Vai para public/balcao-desempenho.json.
+            aberto = []
+            for nome in chaves:
+                c = comissao_ops.para_balcao(comissao_ops.minha_comissao(dp, nome, hoje, dados['atualizadoEm'], (atendimento or {}).get(nome)))
+                for per in c['periodos']:
+                    for v in per.get('listaVendas') or []:
+                        v['cliente'] = ((v.get('cliente') or '').strip().split(' ') or [''])[0].title()
+                aberto.append(c)
+            with open(os.path.join(saida, 'balcao-desempenho.json'), 'w', encoding='utf-8') as f:
+                json.dump(aberto, f, ensure_ascii=False)
+            print('desempenho aberto do Balcão ok —', len(aberto), 'consultores', flush=True)
     except Exception as e:
         print('ERRO na comissão dos consultores:', type(e).__name__, str(e)[:200], flush=True)
 
