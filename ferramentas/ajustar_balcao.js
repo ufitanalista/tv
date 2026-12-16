@@ -98,7 +98,7 @@ const SITE = {
   46: [R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('ANUAL VIP', 12, 2158.8), R('SEMESTRAL FIT', 6, 1019.4), R('SEMESTRAL VIP', 6, 1139.4),
        R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 169.9), R('ANUAL FIT - LOTE 3', 12, 1198.8), R('ANUAL VIP - LOTE 3', 12, 1438.8), R('PLANO BASIC', 'm', 99.9),
        R('ANUAL FIT', 12, 1798.8)],
-  51: [R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('ANUAL FIT - LOTE 1', 12, 958.8), R('ANUAL VIP - LOTE 1', 12, 1198.8), R('ANUAL VIP', 12, 1558.8),
+  51: [R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('ANUAL VIP', 12, 1558.8),   // 16/12: sem Anual FIT/VIP - Lote 1
        R('SEMESTRAL FIT', 6, 719.4), R('SEMESTRAL VIP', 6, 839.4), R('RECORRENTE FIT', 'm', 139.9), R('RECORRENTE VIP', 'm', 179.9), R('PLANO BASIC', 'm', 99.9), K150, R('ANUAL FIT', 12, 1318.8)],
   48: [R('ANUAL FIT - LOTE 1', 12, 958.8), R('ANUAL VIP - LOTE 1', 12, 1198.8), R('RECORRENTE VIP - LOTE 1', 'm', 169.9), R('RECORRENTE FIT - LOTE 1', 'm', 139.9), R('PLANO VIP - ANUAL CARTÃO', 12, 1558.8),
        R('PLANO VIP + NUTRI - RECORRENTE', 'm', 179.9), R('PLANO VIP - ON LINE - SDR LOTE 1', 'm', 179.9), R('PLANO VIP ANUAL', 12, 1198.8), R('PLANO ANUAL', 12, 1318.8),
@@ -110,7 +110,9 @@ const SITE = {
 const VOUCHER_PLANO = { 'ANUAL FIT': 'UBLACK', 'ANUAL VIP': 'ANUAL', 'SEMESTRAL FIT': 'SEMESTRAL', 'SEMESTRAL VIP': 'SEMESTRAL' };
 const DESC_PADRAO = { UBLACK: 720, ANUAL: 600, SEMESTRAL: 300 };
 const DESC_UNIDADE = { 25: { SEMESTRAL: 360 }, 26: { SEMESTRAL: 360 }, 30: { SEMESTRAL: 360 }, 34: { SEMESTRAL: 360 }, 38: { SEMESTRAL: 360 },
-  27: { SEMESTRAL: null }, 48: { UBLACK: 600 } };
+  27: { SEMESTRAL: null }, 48: { UBLACK: 600 },
+  51: { UBLACK: null, ANUAL: null, SEMESTRAL: null } };   // 16/12: São João Batista sem voucher
+const SEM_VOUCHER = new Set([51]);
 const descDe = (id, cod) => { const u = DESC_UNIDADE[id] || {}; return cod in u ? u[cod] : DESC_PADRAO[cod]; };
 
 const ARQ_EVO = process.env.BALCAO_EVO || '/tmp/balcao-evo.json';
@@ -163,6 +165,7 @@ if (evo) {
         regras[pl.chave] = { tipo: /percent/i.test(v.tipo || '') ? 'percentage' : 'Value', valor: v.valor, meses: null, codigo: v.codigo, expira: v.expira };
       return { codigo: v.codigo, regras };
     }).filter(v => Object.keys(v.regras).length);
+    if (SEM_VOUCHER.has(u.idBranch)) u.vouchers = [];
     conta.vouchers += u.vouchers.length;
     u.zero = {}; u.fixo = {}; u.boleto = {}; u.semVoucher = []; u.foco = false;
     for (const pl of planos) {
