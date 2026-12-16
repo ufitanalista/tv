@@ -139,7 +139,7 @@ body.idle #fs{opacity:0;pointer-events:none}
 
   <main class="board">
     <section class="panel g todas a" style="--d:250;--sd:0">
-      <div class="hd"><span class="lbl">Todas · 15 unidades abertas</span><span class="badge">Cupom UBLACK</span></div>
+      <div class="hd"><span class="lbl">Todas · 16 unidades abertas</span><span class="badge">Cupom UBLACK</span></div>
       <div class="price"><span class="x">12x</span><span class="v">R$ 89,90</span></div>
       <p class="sub">Plano anual · <b>R$ 1.078,80</b> no ano</p>
       <div class="units" id="uTodas"></div>
@@ -192,9 +192,9 @@ body.idle #fs{opacity:0;pointer-events:none}
   $('logo').src=LOGO;
 
   // unidades (ordem alfabética)
-  const TODAS=['Alto São Bento','Brusque','Canoinhas','Gaspar','Indaial','Jaraguá do Sul','Jardim Atlântico','Jardim Dourado','Pagani','Ponte do Imaruim','Rio Negro','Salto','São João','Tijucas','Timbó'];
+  const TODAS=['Alto São Bento','Brusque','Canoinhas','Gaspar','Indaial','Jaraguá do Sul','Jardim Atlântico','Jardim Dourado','Pagani','Ponte do Imaruim','Rio Negro','Salto','São João','São João Batista','Tijucas','Timbó'];
   const PREM=['Balneário Camboriú','Córrego Grande','CT Pedra Branca','CT Santa Terezinha','Morretes','Pomerode','Roosevelt','São Domingos','Serra Alta'];
-  const PRE=['Cidade Nova','São Francisco do Sul','São João Batista'];
+  const PRE=['Cidade Nova','São Francisco do Sul'];  // São João Batista saiu da pré-venda e foi para as de 89,90 (16/12/2026)
   const fill=(id,arr,d0)=>{$(id).innerHTML=arr.map((n,i)=>`<div class="unit a" style="--d:${d0+i*40}">${n}</div>`).join('');};
   fill('uTodas',TODAS,450);fill('uPrem',PREM,560);fill('uPre',PRE,680);
   $('uPre').insertAdjacentHTML('beforeend','<div class="bomb a" style="--d:800"><span class="bn">Bombinhas</span><span class="bp"><i>FIT</i> 12x R$ 99,90</span><span class="bp"><i>VIP</i> 12x R$ 119,90</span></div>');
