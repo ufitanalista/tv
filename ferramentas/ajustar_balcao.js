@@ -137,13 +137,21 @@ if (evo) {
         matricula: m.matricula, promo: mensal ? m.promo : null });
     }
     if (!planos.length) continue;
-    // 16/12/2026: Anual FIT e Anual VIP lado a lado, FIT primeiro (vale também para os de lote: "ANUAL FIT - LOTE 1" + "ANUAL VIP - LOTE 1")
-    for (const vip of planos.filter(p => /^ANUAL VIP\b/.test(sem(p.nome)))) {
-      const fit = planos.find(p => sem(p.nome) === sem(vip.nome).replace(/^ANUAL VIP/, 'ANUAL FIT'));
-      if (!fit) continue;
-      planos.splice(planos.indexOf(fit), 1);
-      planos.splice(planos.indexOf(vip), 0, fit);
-    }
+    // 16/12/2026: mesma ordem em todas as unidades, FIT antes de VIP em cada grupo:
+    // Anual → Anual de lote → Semestral → Recorrente → Recorrente de lote → Renovação → Renovação CALL → o resto (na ordem do site)
+    const grupo = n => {
+      n = sem(n);
+      const lote = /LOTE/.test(n), renov = /RENOV/.test(n);
+      if (renov) return /CALL/.test(n) ? 7 : 6;
+      if (/^ANUAL (FIT|VIP)( - LOTE \d+)?$/.test(n)) return lote ? 2 : 1;
+      if (/^SEMESTRAL (FIT|VIP)$/.test(n)) return 3;
+      if (/^RECORRENTE (FIT|VIP)( - LOTE \d+)?$/.test(n)) return lote ? 5 : 4;
+      return 9;
+    };
+    const lado = n => (/\bVIP\b/.test(sem(n)) ? 1 : 0);
+    planos.forEach((p, i) => { p._i = i; });
+    planos.sort((a, b) => grupo(a.nome) - grupo(b.nome) || (grupo(a.nome) < 9 ? lado(a.nome) - lado(b.nome) : 0) || a._i - b._i);
+    planos.forEach(p => { delete p._i; });
     u.planos = planos;
     conta.unidades++; conta.planos += planos.length;
     // vouchers válidos no EVO, só nos planos com fidelidade em que valem (no mensal o EVO não diz por quantos meses)
