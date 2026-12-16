@@ -137,13 +137,15 @@ if (evo) {
         matricula: m.matricula, promo: mensal ? m.promo : null });
     }
     if (!planos.length) continue;
+    // Pré-venda (Bombinhas, São Francisco do Sul e Cidade Nova): o Anual FIT/VIP de lote vem antes de tudo.
+    const PRE_VENDA = new Set([46, 48, 49]);
     // 16/12/2026: mesma ordem em todas as unidades, FIT antes de VIP em cada grupo:
     // Anual → Anual de lote → Semestral → Recorrente → Recorrente de lote → Renovação → Renovação CALL → o resto (na ordem do site)
     const grupo = n => {
       n = sem(n);
       const lote = /LOTE/.test(n), renov = /RENOV/.test(n);
       if (renov) return /CALL/.test(n) ? 7 : 6;
-      if (/^ANUAL (FIT|VIP)( - LOTE \d+)?$/.test(n)) return lote ? 2 : 1;
+      if (/^ANUAL (FIT|VIP)( - LOTE \d+)?$/.test(n)) return lote ? (PRE_VENDA.has(u.idBranch) ? 0 : 2) : 1;
       if (/^SEMESTRAL (FIT|VIP)$/.test(n)) return 3;
       if (/^RECORRENTE (FIT|VIP)( - LOTE \d+)?$/.test(n)) return lote ? 5 : 4;
       return 9;
