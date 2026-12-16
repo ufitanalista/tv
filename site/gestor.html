@@ -105,6 +105,7 @@ input.busca{background:var(--cartao2);border:1px solid var(--linha);border-radiu
     <button role="tab" data-aba="links">Links de pagamento</button>
     <button role="tab" data-aba="conferencia">Conferência com o EVO</button>
     <button role="tab" data-aba="saidas">Saíram do painel <b class="badge" id="nSaidas"></b></button>
+    <button role="tab" data-aba="semdono">Sem comissionado <b class="badge" id="nSemDono"></b></button>
     <button role="tab" data-aba="balcao">Links do Balcão</button>
     <a class="menu" href="./#menu">menu</a>
   </div>
@@ -223,6 +224,9 @@ function telaResumo() {
 
   var alertas = [];
   saidasRecentes(48).forEach(function (i) { alertas.push({ n: 'alto', t: 'Saiu do painel · ' + i.operador, d: i.cliente + ' (venda ' + i.id + ') · ' + resumoSaida(i), a: 'saidas' }); });
+  semDonoRecentes(48).filter(function (i) { return i.pista; }).forEach(function (i) { alertas.push({ n: 'alto', t: 'Venda sem comissionado · provável ' + i.pista.quem, d: i.cliente + ' · ' + i.unidade + ' (venda ' + i.id + ', ' + (i.pago ? 'paga' : 'sem pagamento') + ')', a: 'semdono' }); });
+  var sd = semDonoRecentes(24).filter(function (i) { return !i.pista; }).length;
+  if (sd) alertas.push({ n: 'medio', t: sd + ' venda' + (sd > 1 ? 's' : '') + ' sem comissionado nas últimas 24 h', d: 'Sem vendedor nem comissionado no EVO (ex.: compra pelo site). Confira se alguma foi de um consultor.', a: 'semdono' });
   (conf.itens || []).forEach(function (i) { alertas.push({ n: 'alto', t: (TIPOS[i.tipo] || i.tipo) + ' · ' + i.operador, d: i.cliente + ' (venda ' + i.id + ')', a: 'conferencia' }); });
   (G.avisos || []).forEach(function (a) { alertas.push({ n: a.nivel, t: a.titulo + ' · ' + a.operador, d: a.detalhe, a: a.origem === 'ligacoes' ? 'ligacoes' : '' }); });
   alertas.sort(function (a, b) { return (a.n === 'alto' ? 0 : 1) - (b.n === 'alto' ? 0 : 1); });
@@ -418,6 +422,31 @@ function telaSaidas() {
     '<p class="legenda">O painel guarda toda venda e link do time que já mostrou. Quando um some, ele confere no EVO se foi apagado ou se o vendedor/comissionado mudou, e procura o mesmo cliente (código ou nome) em todas as unidades para mostrar quem ficou com a venda nova. Vendas dos últimos ' + (S.dias || 7) + ' dias são conferidas de novo no EVO a cada 30 min. Conferido em ' + dataHora(S.em) + '.</p></div>';
 }
 
+// ---------------- Vendas sem comissionado (pedido de 16/12/2026) ----------------
+function semDonoRecentes(h) {
+  var S = G.semDono, lim = Date.now() - h * 3600e3;
+  return ((S && S.itens) || []).filter(function (i) { return new Date(i.venda).getTime() >= lim; });
+}
+var filtroSemDono = 'pista';
+function telaSemDono() {
+  var S = G.semDono;
+  if (!S) return '<div class="c vazio">O alerta começa na próxima coleta: a partir dela, toda venda que entrar no EVO sem comissionado e sem vendedor aparece aqui.</div>';
+  var todas = S.itens || [], comPista = todas.filter(function (i) { return i.pista; });
+  var it = filtroSemDono === 'pista' ? comPista : filtroSemDono === 'pagas' ? todas.filter(function (i) { return i.pago; }) : todas;
+  var linhas = it.map(function (i) {
+    var p = i.pista ? ('<b>' + esc(i.pista.quem) + '</b><div class="sub">o cliente tem ' + (i.pista.pago ? 'venda' : 'link') + ' dele: venda ' + esc(i.pista.id) + ' · ' + esc(i.pista.plano || '') + ' · ' + dataHora(i.pista.venda) + '</div>') : '<span class="sub">nenhuma venda ou link do time para este cliente</span>';
+    return '<tr><td>' + dataHora(i.venda) + '</td><td>' + esc(i.cliente) + '<div class="sub">' + esc(i.unidade) + '</div></td><td>' + esc(i.plano) + '</td><td class="n">' + brl(i.valor) +
+      '<div class="sub">venda ' + esc(i.id) + '</div></td><td>' + (i.pago ? '<span class="tag ok">paga</span>' : '<span class="tag at">sem pagamento</span>') + '</td><td>' + p + '</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="vazio">' + (filtroSemDono === 'pista' ? 'Nenhuma venda sem comissionado com cliente do time nos últimos ' + (S.dias || 7) + ' dias. 👌' : 'Nenhuma venda sem comissionado nos últimos ' + (S.dias || 7) + ' dias.') + '</td></tr>';
+  var bt = function (v, t) { return '<button aria-pressed="' + (filtroSemDono === v) + '" data-semdono="' + v + '">' + t + '</button>'; };
+  return '<div class="kpis">' + k('Sem comissionado', todas.length, 'últimos ' + (S.dias || 7) + ' dias, todas as unidades') + k('Últimas 24 h', semDonoRecentes(24).length, '') +
+    k('Com cliente do time', comPista.length, 'provável venda de consultor') + k('Pagas', todas.filter(function (i) { return i.pago; }).length, '') + '</div>' +
+    '<div class="c rolar"><h2>Vendas que entraram no EVO sem comissionado</h2><div class="filtro">' + bt('pista', 'Com cliente do time') + bt('pagas', 'Pagas') + bt('todas', 'Todas') + '</div>' +
+    '<table><thead><tr><th>Venda em</th><th>Cliente</th><th>Plano</th><th class="n">Valor</th><th>Situação</th><th>Provável consultor</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+    '<p class="legenda">Toda venda do EVO, em qualquer unidade, que entrou sem vendedor e sem comissionado (por exemplo, compra pelo site). "Provável consultor" = o mesmo cliente (código ou nome) tem venda ou link de alguém do time. Para a venda contar para ele, use "Editar comissionado" na venda, no EVO. Este alerta só aponta: não muda ranking nem comissão. Conferido em ' + dataHora(S.em) + '.</p></div>';
+}
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-semdono]'); if (b) { filtroSemDono = b.dataset.semdono; desenhar(); } });
+
 // ---------------- Links do Balcão ----------------
 function telaBalcao() {
   if (!B) return avisoTV('Os links do Balcão');
@@ -450,8 +479,9 @@ function desenhar() {
   if (r && !fr.getAttribute('src')) { fr.addEventListener('load', mandarOntem); fr.setAttribute('src', 'tv2.html#crm'); }
   mandarOntem();
   document.querySelectorAll('.abas button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.aba === aba); });
-  var t = { resumo: telaResumo, ligacoes: telaLigacoes, vendas: telaVendas, links: telaLinks, conferencia: telaConferencia, saidas: telaSaidas, balcao: telaBalcao }[aba] || telaResumo;
+  var t = { resumo: telaResumo, ligacoes: telaLigacoes, vendas: telaVendas, links: telaLinks, conferencia: telaConferencia, saidas: telaSaidas, semdono: telaSemDono, balcao: telaBalcao }[aba] || telaResumo;
   var nb = document.getElementById('nSaidas'); if (nb) nb.textContent = saidasRecentes(24).length || '';
+  var ns = document.getElementById('nSemDono'); if (ns) ns.textContent = semDonoRecentes(48).filter(function (i) { return i.pista; }).length || '';
   document.getElementById('conteudo').innerHTML = (aba === 'resumo' && !D) ? avisoTV('O resumo de vendas') + telaLigacoes() : t();
   document.getElementById('info').innerHTML = 'Gestão atualizada às ' + hora(G.atualizadoEm) + (D ? ' · vendas às ' + hora(D.atualizadoEm) : '') + '<br><a href="./#menu">menu</a>';
   document.getElementById('erros').innerHTML = (G.erros || []).map(function (e) { return '<div class="erro">' + esc(e) + '</div>'; }).join('');
