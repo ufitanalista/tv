@@ -574,7 +574,7 @@ function renderFicha() {
       ${p.pct != null ? `<span class="desc">${p.pct}% de desconto</span>` : ""}
       ${p.cond ? `<p class="cond">${esc(p.cond)}</p>` : ""}
       ${(u.semVoucher || []).includes(pl.chave) ? `<p class="naovale">Sem voucher nesta unidade: o ${esc(pl.nome || def.nome)} sai pelo preço cheio${v ? `, mesmo com o ${esc(v.codigo)} escolhido` : ""}.</p>` :
-        fixo ? `<p class="cond">Voucher ${esc(fixo.codigo)} já vai no link (vale até ${dataBR(fixo.expira)}).</p>` :
+        fixo ? `<p class="cond">Voucher ${esc(fixo.codigo)} já vai no link${fixo.expira ? ` (vale até ${dataBR(fixo.expira)})` : ""}.</p>` :
         v && !v.regras[pl.chave] && def.tipo !== "recorrente" && !/_renov$/.test(pl.chave) ? `<p class="naovale">O voucher ${esc(v.codigo)} não vale para este plano.</p>` : ""}
       ${u.boleto && u.boleto[pl.chave] ? `<p class="cond"><strong>Voucher boleto: ${esc(u.boleto[pl.chave].codigo)}</strong> · 12x ${brl(u.boleto[pl.chave].parcela)} no plano de boleto (lançar manualmente no EVO)</p>` : ""}
       ${def.argumento ? `<p class="arg">${esc(def.argumento)}</p>` : ""}
