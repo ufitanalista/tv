@@ -466,7 +466,7 @@ function vendedores() {
   if (!l.length) return '<div class="c"><p class="vazio">Nenhuma venda com esses filtros.</p></div>';
   return '<div class="rel">' + vendedoresSec(l) + '</div>';
 }
-var PRE_VENDA = /bombinhas|s[aã]o francisco|cidade nova/i, PRE_VENDA_NOMES = 'Bombinhas, São Francisco do Sul e Cidade Nova';
+var PRE_VENDA = /bombinhas|s[aã]o francisco|cidade nova|s[aã]o jo[aã]o batista/i, PRE_VENDA_NOMES = 'Bombinhas, São Francisco do Sul, Cidade Nova e São João Batista';
 function preVenda(v) { return PRE_VENDA.test(v.unidade || ''); }
 function relatorio() {
   var l = filtrar(), n = l.length, tot = soma(l);
@@ -483,7 +483,7 @@ function relatorio() {
     '<div class="split">' + rot('FIT × VIP') +
     '<div class="fv"><div><b>' + pct(fit, n) + '</b><small>FIT · ' + fit + '</small></div><div class="vipc"><b>' + pct(vip, n) + '</b><small>VIP · ' + vip + '</small></div></div>' +
     '<div class="trilho"><s style="width:' + (100 * fit / n) + '%"></s></div></div></div>';
-  // unidades ativas × pré-venda (pedido de 16/12/2026): Bombinhas, São Francisco do Sul e Cidade Nova estão em pré-venda
+  // unidades ativas × pré-venda (pedido de 16/12/2026): Bombinhas, São Francisco do Sul, Cidade Nova e São João Batista (dezembro/2026)
   var pre = l.filter(preVenda), npre = pre.length, vpre = soma(pre), nat = n - npre, vat = tot - vpre;
   h += '<div class="pn">' + rot('Unidades ativas × pré-venda') +
     '<div class="fv"><div><b>' + pct(nat, n) + '</b><small>ATIVAS · ' + nat + ' vendas · ' + brl0(vat) + ' (' + pct(vat, tot) + ')</small></div>' +
