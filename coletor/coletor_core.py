@@ -36,10 +36,24 @@ def norm(s):
 # Vale o primeiro nome em qualquer coluna de nome de operadores.csv. Para voltar alguém, é só tirar daqui.
 SAIRAM = {'matheus', 'leticia', 'alana', 'ana', 'renato'}  # renato: 15/12/2026
 
+# Ex-consultores que saíram no meio do mês mas cujas vendas do mês continuam contando no ranking e nos relatórios,
+# com o nome deles (pedido de 18/12/2026). Não voltam para as telas ao vivo (status, Balcão, discador):
+# entram só como operador "offline" com exTime=True, para as vendas deles serem buscadas e creditadas.
+EX_TIME = {'matheus', 'renato'}
+
 
 def saiu(linha):
     return any(norm((linha.get(c) or '').split(' ')[0] if (linha.get(c) or '').strip() else '') in SAIRAM
                for c in ('nome', 'nome_govoice', 'nome_evo'))
+
+
+def ex_time_csv():
+    """Linhas de operadores.csv dos EX_TIME (que ler_csv tira por estarem em SAIRAM)."""
+    with open(os.path.join(PASTA, 'operadores.csv'), encoding='utf-8-sig') as f:
+        linhas = list(csv.DictReader(f, delimiter=';'))
+    return [l for l in linhas if any(norm((l.get(c) or '').split(' ')[0] if (l.get(c) or '').strip() else '') in EX_TIME
+                                     for c in ('nome', 'nome_govoice', 'nome_evo'))
+            and (l.get('id_evo') or '').strip().isdigit()]
 
 
 def ler_csv(nome):
@@ -224,22 +238,8 @@ def coletar_govoice(gv, ops_csv):
 
 
 # ------------------------------------------------------------------ EVO
-_DIAG = set()
+RECUPERADAS = set()  # vendas sem dono que depois ganharam consultor do time (saem do alerta)
 SEM_DONO = {}  # vendas lidas nesta coleta que vieram sem comissionado e sem vendedor (alerta, 16/12/2026)
-
-
-def diag_venda(s):
-    """Diagnóstico (18/12/2026): só nomes de campos e dados de funcionário/origem de uma venda sem dono — nada do cliente."""
-    alvo = re.compile(r'employ|seller|vend|origin|page|pagina|site|consult|user|usuario|operador', re.I)
-    campos = {}
-    for k, v in s.items():
-        if not alvo.search(k):
-            continue
-        if isinstance(v, dict):
-            campos[k] = {kk: vv for kk, vv in v.items() if re.search(r'^id|name|nome', kk, re.I) and isinstance(vv, (int, str, type(None)))}
-        elif isinstance(v, (int, str, bool, type(None))):
-            campos[k] = v
-    print('diagnóstico venda sem dono', s.get('idSale'), '| campos:', ','.join(sorted(s.keys()))[:500], '|', json.dumps(campos, ensure_ascii=False)[:700])
 
 
 def vendas_do_dia(get, dia, ids):
@@ -251,12 +251,6 @@ def vendas_do_dia(get, dia, ids):
         out += resumir(p, ids)
         for v in resumir(p, {None}):  # sem comissionado e sem vendedor (ex.: compra pelo site)
             SEM_DONO[v['id']] = v
-        # diagnóstico (18/12/2026): em compra pelo site o EVO mostra um "vendedor" na tela, mas idEmployeeSale vem vazio.
-        # Mostra no log só os NOMES dos campos e números de funcionário dessas vendas, para achar onde está o consultor.
-        for s in p:
-            if not s.get('idCommissionedEmployee') and not s.get('idEmployeeSale') and s.get('idSale') not in _DIAG:
-                _DIAG.add(s.get('idSale'))
-                diag_venda(s)
         skip += len(p)
         time.sleep(0.25)
 
@@ -555,14 +549,16 @@ def coletar(cred_evo, cred_gv, guarda):
              'status': 'offline'} for o in ops_csv]}
 
     get = lambda caminho: http_json(cred_evo['baseUrl'] + caminho, cred_evo['headers'])
+    ja = {o.get('idEvo') for o in g['operadores']}
+    for o in ex_time_csv():  # ex-consultores: só para as vendas do mês contarem com o nome deles
+        if int(o['id_evo']) not in ja:
+            g['operadores'].append({'ramal': (o.get('ramal') or '').strip(), 'govoice': (o.get('nome_govoice') or o.get('nome_evo') or '').strip(),
+                                    'evo': o.get('nome_evo', ''), 'equipe': '', 'equipes': [], 'idEvo': int(o['id_evo']),
+                                    'atendidas': 0, 'tmaSeg': 0, 'tabulacoes': {}, 'status': 'offline', 'exTime': True})
     ids = {o['idEvo'] for o in g['operadores'] if o.get('idEvo')}
     unidades = {b['idBranch']: nome_unidade(b.get('name')) for b in get('/api/v1/configuration')}
     mes = vendas_do_mes(get, guarda, ids, hoje)
     dia = vendas_do_dia(get, hoje.isoformat(), ids)
-    try:  # diagnóstico da venda 655859 (Bombinhas, 17/12, compra pelo site com "vendedor" Natália na tela) — 18/12/2026
-        diag_venda(get('/api/v2/sales/655859?showReceivables=true') or {})
-    except Exception as e:
-        print('diagnóstico 655859 falhou:', type(e).__name__, str(e)[:120])
     try:
         hist, hist_faltam = vendas_historico(get, guarda, ids, hoje)
     except Exception as e:  # não derruba as TVs
@@ -581,6 +577,36 @@ def coletar(cred_evo, cred_gv, guarda):
                 mes += resumir([s], ids)
         except Exception as e:
             print('venda do ajuste', idv, 'sem resposta do EVO:', type(e).__name__, str(e)[:120])
+    # venda que entrou SEM dono (ex.: compra pelo site) e ganhou vendedor/comissionado do time depois que o dia fechou
+    # (caso da 655859, 17/12/2026: a Natália foi posta como vendedora depois). O dia fechado fica em cache e não é
+    # relido; então as vendas sem dono dos últimos 2 dias são conferidas de novo no EVO a cada 30 min. Quando passam
+    # a ter alguém do time, entram no ranking (e ficam guardadas para as próximas coletas).
+    try:
+        rec = guarda.ler('sem_dono_rec') or {}
+        achadas = {int(k): v for k, v in (rec.get('achadas') or {}).items()}
+        if time.time() - rec.get('em', 0) > 1800:
+            pend = [int(k) for k, v in ((guarda.ler('sem_dono') or {}).get('itens') or {}).items()
+                    if (v.get('venda') or '')[:10] >= (hoje - timedelta(days=2)).isoformat()]
+            for idv in pend:  # confere de novo também as já achadas (pagamento e consultor podem mudar)
+                s = get(f'/api/v2/sales/{idv}?showReceivables=true') or {}
+                if not (s.get('removed') or s.get('removalDate')):
+                    r = resumir([s], ids)
+                    if r:
+                        if idv not in achadas:
+                            print('venda sem dono ganhou consultor do time:', idv, '→', r[0]['idEmployee'])
+                        achadas[idv] = r[0]
+                    else:
+                        achadas.pop(idv, None)
+                else:
+                    achadas.pop(idv, None)
+                time.sleep(0.2)
+            rec = {'em': time.time(), 'achadas': {str(k): v for k, v in achadas.items()}}
+            guarda.gravar('sem_dono_rec', rec)
+        RECUPERADAS.clear(); RECUPERADAS.update(achadas)
+        conhecidas = {v['id'] for v in dia + mes + hist}
+        mes += [v for k, v in achadas.items() if k not in conhecidas and (v.get('venda') or '')[:7] >= hoje.isoformat()[:7]]
+    except Exception as e:  # não derruba as TVs
+        print('reconferência das vendas sem dono indisponível:', type(e).__name__, str(e)[:200])
     gn = ganhas()
     for v in dia + mes + hist:
         v['idEmployee'] = aj.get(v['id'], v['idEmployee'])
@@ -671,7 +697,7 @@ def coletar(cred_evo, cred_gv, guarda):
         print('saídas do painel indisponíveis:', type(e).__name__, str(e)[:200])
     try:  # vendas sem comissionado (alerta no Painel do Gestor) — pedido de 16/12/2026
         import sem_comissionado
-        dados['_semDono'] = sem_comissionado.atualizar(guarda, list(SEM_DONO.values()), list(todas.values()), nome_por_id, unidades)
+        dados['_semDono'] = sem_comissionado.atualizar(guarda, [v for v in SEM_DONO.values() if v['id'] not in RECUPERADAS], list(todas.values()), nome_por_id, unidades, RECUPERADAS)
     except Exception as e:  # não derruba as TVs
         print('vendas sem comissionado indisponíveis:', type(e).__name__, str(e)[:200])
     try:  # contratos e vouchers do EVO para refazer os planos do Balcão (ferramentas/ajustar_balcao.js) — 15/12/2026

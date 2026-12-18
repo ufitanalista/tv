@@ -853,7 +853,7 @@ function participantes(d){
       id: String(o.idEvo != null ? o.idEvo : (o.ramal || o.evo || o.nome || i)),
       nomeFull: String(o.nome || o.govoice || o.evo || ("Operador(a) " + (i + 1))),
       equipes: arr(o.equipes).length ? arr(o.equipes) : (o.equipe ? [o.equipe] : []),
-      ia: !!o.ia,
+      ia: !!o.ia, exTime: !!o.exTime,
       status: normStatus(o.statusGoVoice || o.status), statusTxt: String(o.status || o.statusGoVoice || ""),
       desde: toDate(o.statusDesde), pausa: o.pausa,
       atendidas: num(o.atendidas), tmaSeg: num(o.tmaSeg),
@@ -1065,7 +1065,8 @@ function metaKpi(meta, qtd, valor, rotulo){
 }
 
 
-var FORA_RANKING = ["alana", "guilherme", "matheus", "leticia", "ana", "renato"];  // matheus, leticia e ana saíram em 14/12/2026
+var FORA_RANKING = ["alana", "guilherme", "leticia", "ana"];  // leticia e ana saíram em 14/12/2026
+// Matheus e Renato (saíram 14 e 15/12) voltam ao ranking só com as vendas que fizeram (exTime, pedido de 18/12/2026)
 function noRanking(p){ return FORA_RANKING.indexOf(chaveDe(p)) < 0; }
 /* meta do dia = o que falta para a meta do mês ÷ dias de trabalho que sobram (seg–sáb, contando hoje) */
 function metaDiaRitmo(todos){
@@ -1084,7 +1085,7 @@ function viewRanking(campo){
   if (campo === "ontem" && !ONTEM) return [];
   var v = $("v-" + campo); v.textContent = "";
   var todos = participantes(D);
-  var lista = rankear(todos.filter(noRanking), campo);
+  var lista = rankear(todos.filter(function(p){ return noRanking(p) && !(p.exTime && !p[campo].qtd); }), campo);
   atualizarMovimento(campo, lista);
   var m = metasInd(D, campo);
   var humanos = lista.filter(function(p){ return !p.ia; });
@@ -1251,7 +1252,7 @@ function contarGrupos(tab, gi){
 }
 function viewOperacao(){
   var v = $("v-operacao"); v.textContent = "";
-  var ops = participantes(D).filter(function(p){ return !p.ia; });
+  var ops = participantes(D).filter(function(p){ return !p.ia && !p.exTime; });
   var cnt = { liga: 0, pausa: 0, livre: 0, off: 0 };
   ops.forEach(function(p){ cnt[p.status] = (cnt[p.status] || 0) + 1; });
   var logados = ops.length - cnt.off;
@@ -1801,7 +1802,7 @@ function montarPainelEq(){
     box.append(h("label", { class: "eq-meta t-" + x[0] }, h("span", null, x[1]), inp, h("small", null, x[2] ? "vendas/dia · " + x[2] : "vendas/dia")));
   });
   var rows = $("eqRows"); rows.textContent = "";
-  var lista = D ? participantes(D) : [];
+  var lista = D ? participantes(D).filter(function(p){ return !p.exTime; }) : [];
   if (!lista.length) rows.append(h("p", { class: "eq-sub" }, "Os nomes aparecem aqui quando os dados chegarem."));
   lista.forEach(function(p){
     var t = turnoDe(p), ch = chaveDe(p);
