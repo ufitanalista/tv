@@ -224,7 +224,22 @@ def coletar_govoice(gv, ops_csv):
 
 
 # ------------------------------------------------------------------ EVO
+_DIAG = set()
 SEM_DONO = {}  # vendas lidas nesta coleta que vieram sem comissionado e sem vendedor (alerta, 16/12/2026)
+
+
+def diag_venda(s):
+    """Diagnóstico (18/12/2026): só nomes de campos e dados de funcionário/origem de uma venda sem dono — nada do cliente."""
+    alvo = re.compile(r'employ|seller|vend|origin|page|pagina|site|consult|user|usuario|operador', re.I)
+    campos = {}
+    for k, v in s.items():
+        if not alvo.search(k):
+            continue
+        if isinstance(v, dict):
+            campos[k] = {kk: vv for kk, vv in v.items() if re.search(r'^id|name|nome', kk, re.I) and isinstance(vv, (int, str, type(None)))}
+        elif isinstance(v, (int, str, bool, type(None))):
+            campos[k] = v
+    print('diagnóstico venda sem dono', s.get('idSale'), '| campos:', ','.join(sorted(s.keys()))[:500], '|', json.dumps(campos, ensure_ascii=False)[:700])
 
 
 def vendas_do_dia(get, dia, ids):
@@ -236,6 +251,12 @@ def vendas_do_dia(get, dia, ids):
         out += resumir(p, ids)
         for v in resumir(p, {None}):  # sem comissionado e sem vendedor (ex.: compra pelo site)
             SEM_DONO[v['id']] = v
+        # diagnóstico (18/12/2026): em compra pelo site o EVO mostra um "vendedor" na tela, mas idEmployeeSale vem vazio.
+        # Mostra no log só os NOMES dos campos e números de funcionário dessas vendas, para achar onde está o consultor.
+        for s in p:
+            if not s.get('idCommissionedEmployee') and not s.get('idEmployeeSale') and s.get('idSale') not in _DIAG:
+                _DIAG.add(s.get('idSale'))
+                diag_venda(s)
         skip += len(p)
         time.sleep(0.25)
 
@@ -538,6 +559,10 @@ def coletar(cred_evo, cred_gv, guarda):
     unidades = {b['idBranch']: nome_unidade(b.get('name')) for b in get('/api/v1/configuration')}
     mes = vendas_do_mes(get, guarda, ids, hoje)
     dia = vendas_do_dia(get, hoje.isoformat(), ids)
+    try:  # diagnóstico da venda 655859 (Bombinhas, 17/12, compra pelo site com "vendedor" Natália na tela) — 18/12/2026
+        diag_venda(get('/api/v2/sales/655859?showReceivables=true') or {})
+    except Exception as e:
+        print('diagnóstico 655859 falhou:', type(e).__name__, str(e)[:120])
     try:
         hist, hist_faltam = vendas_historico(get, guarda, ids, hoje)
     except Exception as e:  # não derruba as TVs
