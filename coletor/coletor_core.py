@@ -559,14 +559,14 @@ def coletar(cred_evo, cred_gv, guarda):
             print('venda do ajuste', idv, 'sem resposta do EVO:', type(e).__name__, str(e)[:120])
     # venda que entrou SEM dono (ex.: compra pelo site) e ganhou vendedor/comissionado do time depois que o dia fechou
     # (caso da 655859, 17/12/2026: a Natália foi posta como vendedora depois). O dia fechado fica em cache e não é
-    # relido; então as vendas sem dono dos últimos 7 dias são conferidas de novo no EVO a cada 30 min. Quando passam
+    # relido; então as vendas sem dono dos últimos 2 dias são conferidas de novo no EVO a cada 30 min. Quando passam
     # a ter alguém do time, entram no ranking (e ficam guardadas para as próximas coletas).
     try:
         rec = guarda.ler('sem_dono_rec') or {}
         achadas = {int(k): v for k, v in (rec.get('achadas') or {}).items()}
         if time.time() - rec.get('em', 0) > 1800:
             pend = [int(k) for k, v in ((guarda.ler('sem_dono') or {}).get('itens') or {}).items()
-                    if (v.get('venda') or '')[:10] >= (hoje - timedelta(days=7)).isoformat()]
+                    if (v.get('venda') or '')[:10] >= (hoje - timedelta(days=2)).isoformat()]
             for idv in pend:  # confere de novo também as já achadas (pagamento e consultor podem mudar)
                 s = get(f'/api/v2/sales/{idv}?showReceivables=true') or {}
                 if not (s.get('removed') or s.get('removalDate')):
