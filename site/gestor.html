@@ -156,7 +156,8 @@ function carregarTV() {
 function nomes() {
   var s = {};
   (G.operadores || []).forEach(function (n) { s[n] = 1; });
-  ((D && D.operadores) || []).forEach(function (o) { if (!o.exTime) s[o.govoice] = 1; });
+  // ex-consultores (exTime): entram enquanto tiverem venda no mês, para os números baterem com o ranking (o coletor só os manda em dez/2026)
+  ((D && D.operadores) || []).forEach(function (o) { if (!o.exTime || (o.vendasMes && o.vendasMes.qtd)) s[o.govoice] = 1; });
   return Object.keys(s);
 }
 function opTV(n) { return ((D && D.operadores) || []).filter(function (o) { return o.govoice === n; })[0] || null; }
