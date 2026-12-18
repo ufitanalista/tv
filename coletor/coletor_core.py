@@ -40,6 +40,7 @@ SAIRAM = {'matheus', 'leticia', 'alana', 'ana', 'renato'}  # renato: 15/12/2026
 # com o nome deles (pedido de 18/12/2026). Não voltam para as telas ao vivo (status, Balcão, discador):
 # entram só como operador "offline" com exTime=True, para as vendas deles serem buscadas e creditadas.
 EX_TIME = {'matheus', 'renato'}
+EX_TIME_ATE = '2026-12'  # só neste mês (pedido de 18/12/2026); em janeiro somem do ranking e do Painel do Gestor
 
 
 def saiu(linha):
@@ -550,7 +551,7 @@ def coletar(cred_evo, cred_gv, guarda):
 
     get = lambda caminho: http_json(cred_evo['baseUrl'] + caminho, cred_evo['headers'])
     ja = {o.get('idEvo') for o in g['operadores']}
-    for o in ex_time_csv():  # ex-consultores: só para as vendas do mês contarem com o nome deles
+    for o in (ex_time_csv() if hoje.strftime('%Y-%m') <= EX_TIME_ATE else []):  # ex-consultores: vendas do mês com o nome deles
         if int(o['id_evo']) not in ja:
             g['operadores'].append({'ramal': (o.get('ramal') or '').strip(), 'govoice': (o.get('nome_govoice') or o.get('nome_evo') or '').strip(),
                                     'evo': o.get('nome_evo', ''), 'equipe': '', 'equipes': [], 'idEvo': int(o['id_evo']),
