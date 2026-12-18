@@ -19,7 +19,7 @@ def _n(t):
     return ' '.join(t.split())
 
 
-def atualizar(guarda, sem_dono, do_time, nome_por_id, unidades):
+def atualizar(guarda, sem_dono, do_time, nome_por_id, unidades, recuperadas=()):
     """sem_dono: vendas resumidas (coletor_core.resumir) sem comissionado nem vendedor, lidas nesta coleta.
     do_time: vendas e links do time (para a pista)."""
     g = guarda.ler('sem_dono') or {}
@@ -30,7 +30,7 @@ def atualizar(guarda, sem_dono, do_time, nome_por_id, unidades):
         itens[v['id']] = dict(v, unidade=unidades.get(v.get('idBranch'), f"unidade {v.get('idBranch')}"),
                               visto=antigo.get('visto') or agora)
     limite = (datetime.now() - timedelta(days=DIAS)).isoformat()[:10]
-    itens = {k: v for k, v in itens.items() if (v.get('venda') or '')[:10] >= limite}
+    itens = {k: v for k, v in itens.items() if (v.get('venda') or '')[:10] >= limite and k not in set(recuperadas)}
 
     # pista: o mesmo cliente tem venda ou link de alguém do time (código do cliente ou nome completo igual)
     por_cod, por_nome = {}, {}
