@@ -36,10 +36,24 @@ def norm(s):
 # Vale o primeiro nome em qualquer coluna de nome de operadores.csv. Para voltar alguém, é só tirar daqui.
 SAIRAM = {'matheus', 'leticia', 'alana', 'ana', 'renato'}  # renato: 15/12/2026
 
+# Ex-consultores que saíram no meio do mês mas cujas vendas do mês continuam contando no ranking e nos relatórios,
+# com o nome deles (pedido de 18/12/2026). Não voltam para as telas ao vivo (status, Balcão, discador):
+# entram só como operador "offline" com exTime=True, para as vendas deles serem buscadas e creditadas.
+EX_TIME = {'matheus', 'renato'}
+
 
 def saiu(linha):
     return any(norm((linha.get(c) or '').split(' ')[0] if (linha.get(c) or '').strip() else '') in SAIRAM
                for c in ('nome', 'nome_govoice', 'nome_evo'))
+
+
+def ex_time_csv():
+    """Linhas de operadores.csv dos EX_TIME (que ler_csv tira por estarem em SAIRAM)."""
+    with open(os.path.join(PASTA, 'operadores.csv'), encoding='utf-8-sig') as f:
+        linhas = list(csv.DictReader(f, delimiter=';'))
+    return [l for l in linhas if any(norm((l.get(c) or '').split(' ')[0] if (l.get(c) or '').strip() else '') in EX_TIME
+                                     for c in ('nome', 'nome_govoice', 'nome_evo'))
+            and (l.get('id_evo') or '').strip().isdigit()]
 
 
 def ler_csv(nome):
@@ -535,6 +549,12 @@ def coletar(cred_evo, cred_gv, guarda):
              'status': 'offline'} for o in ops_csv]}
 
     get = lambda caminho: http_json(cred_evo['baseUrl'] + caminho, cred_evo['headers'])
+    ja = {o.get('idEvo') for o in g['operadores']}
+    for o in ex_time_csv():  # ex-consultores: só para as vendas do mês contarem com o nome deles
+        if int(o['id_evo']) not in ja:
+            g['operadores'].append({'ramal': (o.get('ramal') or '').strip(), 'govoice': (o.get('nome_govoice') or o.get('nome_evo') or '').strip(),
+                                    'evo': o.get('nome_evo', ''), 'equipe': '', 'equipes': [], 'idEvo': int(o['id_evo']),
+                                    'atendidas': 0, 'tmaSeg': 0, 'tabulacoes': {}, 'status': 'offline', 'exTime': True})
     ids = {o['idEvo'] for o in g['operadores'] if o.get('idEvo')}
     unidades = {b['idBranch']: nome_unidade(b.get('name')) for b in get('/api/v1/configuration')}
     mes = vendas_do_mes(get, guarda, ids, hoje)
