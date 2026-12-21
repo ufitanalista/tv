@@ -90,7 +90,7 @@
 </div>
 
 <script src="cripto.js" data-arquivo="dados.enc" data-var="DADOS"></script>
-<script src="nosleep.min.js"></script>
+<script src="acordado.js"></script>
 <script src="tv-comum.js"></script>
 <script type="text/plain" class="app">
 var CONSULTORES = ['Marcus', 'Natalia', 'Felipe'];
@@ -199,8 +199,14 @@ TV.iniciar();
 render();
 setInterval(render, 60000); // vira o dia / muda a idade dos links
 TV.recarregar(30, render);  // dados novos a cada 30 s (o coletor atualiza a cada 5 min)
-// a página inteira recarrega a cada 30 min: a TV pega sozinha qualquer mudança de layout, sem ninguém mexer
-setTimeout(function () { location.reload(); }, 30 * 60000);
+// a cada 30 min confere se o layout mudou e só então recarrega (recarregar à toa fazia algumas TVs perderem o
+// vídeo anti-repouso e entrarem em repouso — 21/12/2026)
+(function () {
+  var original = null;
+  function pega(cb) { fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : null; }).then(cb).catch(function () {}); }
+  pega(function (t) { original = t; });
+  setInterval(function () { pega(function (t) { if (t && original && t !== original) location.reload(); else if (t && !original) original = t; }); }, 30 * 60000);
+})();
 </script>
 </body>
 </html>
