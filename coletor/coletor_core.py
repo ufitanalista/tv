@@ -635,6 +635,8 @@ def coletar(cred_evo, cred_gv, guarda):
         o['cadastradoNoEvo'] = i is not None
         o['vendasHoje'] = {'qtd': len(vh), 'valor': round(sum(v['valor'] for v in vh), 2)}
         o['vendasMes'] = {'qtd': len(vm), 'valor': round(sum(v['valor'] for v in vm), 2)}
+        # nº de cada venda que entrou no mês (pedido de 23/12/2026): permite conferir venda a venda se algo do EVO entrou no ranking
+        o['vendasMes']['ids'] = sorted(v['id'] for v in vm)
         if i:
             nome_por_id[i] = o['govoice']
     for o in ops_csv:  # quem não está logado hoje (ou saiu da lista) também aparece com nome no histórico
